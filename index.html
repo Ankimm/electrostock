@@ -5,30 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ElectroStock - Cozy Inventory Manager</title>
 
-  <!-- Custom ElectroStock Favicon (SVG Data URI) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23C46B48'/%3E%3Cpath d='M35 12L18 35h13l-2 17 17-23H33l2-17z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-  <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
   <meta name="theme-color" content="#C46B48" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ElectroStock" />
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23C46B48'/%3E%3Cpath d='M44 65L90 40L136 65V115L90 140L44 115V65Z' stroke='%23FFFFFF' stroke-width='8' stroke-linejoin='round' fill='none' opacity='0.35'/%3E%3Cpath d='M98 48L62 98H88L80 132L118 82H92L98 48Z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ElectroStock%20-%20Cozy%20Inventory%20Manager%22%2C%22short_name%22%3A%22ElectroStock%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF6F0%22%2C%22theme_color%22%3A%22%23C46B48%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2748%27%2520fill%3D%27%2523C46B48%27%2F%253E%253Cpath%2520d%3D%27M46%252069L96%252042L146%252069V123L96%2520150L46%2520123V69Z%27%2520stroke%3D%27%2523FFFFFF%27%2520stroke-width%3D%278%27%2520stroke-linejoin%3D%27round%27%2520fill%3D%27none%27%2520opacity%3D%270.35%27%2F%253E%253Cpath%2520d%3D%27M105%252052L66%2520105H94L85%2520140L126%252087H98L105%252052Z%27%2520fill%3D%27%2523FFFFFF%27%2520stroke%3D%27%2523FFFFFF%27%2520stroke-width%3D%274%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27128%27%2520fill%3D%27%2523C46B48%27%2F%253E%253Cpath%2520d%3D%27M124%2520184L256%2520112L388%2520184V328L256%2520400L124%2520328V184Z%27%2520stroke%3D%27%2523FFFFFF%27%2520stroke-width%3D%2720%27%2520stroke-linejoin%3D%27round%27%2520fill%3D%27none%27%2520opacity%3D%270.35%27%2F%253E%253Cpath%2520d%3D%27M280%2520138L176%2520280H250L226%2520374L336%2520232H262L280%2520138Z%27%2520fill%3D%27%2523FFFFFF%27%2520stroke%3D%27%2523FFFFFF%27%2520stroke-width%3D%2710%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Fredoka (Headings & Numbers) + Plus Jakarta Sans (UI Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Firebase SDKs for Real-Time Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -42,30 +34,741 @@
     window.dispatchEvent(new Event('electro-cloud-ready'));
   </script>
 
-  <!-- Lightweight MQTT over WebSockets Client for Instant Cross-Device Live Sync -->
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
   <style>
-    /* =============================================
-       COZY THEME TOKENS (4 Switchable Palettes)
-       ============================================= */
     :root,
     body[data-theme="cream"] {
-      --bg-page: #FAF6F0;
-      --bg-card: #FFFDF9;
-      --bg-muted: #F2EAE0;
-      --bg-hover: #F7F0E6;
-      --border: #E6D9C9;
-      --text-main: #3A2E2A;
-      --text-muted: #7B6961;
-      --accent: #C46B48;
-      --accent-hover: #AE5938;
-      --accent-soft: #F7E5DD;
-      --accent-text: #FFFFFF;
-      --success-bg: #E6F4EC;
-      --success-text: #1F6E43;
-      --warn-bg: #FEF3DC;
-      --warn-text: #9A5B0A;
-      --danger-bg: #FCE8E6;
-      --danger-text: #B42318;
-      --flash
+      --bg-page: #FAF6F0; --bg-card: #FFFDF9; --bg-muted: #F2EAE0; --bg-hover: #F7F0E6;
+      --border: #E6D9C9; --text-main: #3A2E2A; --text-muted: #7B6961;
+      --accent: #C46B48; --accent-hover: #AE5938; --accent-soft: #F7E5DD; --accent-text: #FFFFFF;
+      --success-bg: #E6F4EC; --success-text: #1F6E43; --warn-bg: #FEF3DC; --warn-text: #9A5B0A;
+      --danger-bg: #FCE8E6; --danger-text: #B42318; --flash: rgba(196, 107, 72, 0.22);
+    }
+    body[data-theme="sage"] {
+      --bg-page: #F2F5EF; --bg-card: #FCFDF9; --bg-muted: #E6EDE1; --bg-hover: #EEF3EA;
+      --border: #D3DEC9; --text-main: #2B352B; --text-muted: #5F6F5E;
+      --accent: #52785E; --accent-hover: #41634C; --accent-soft: #DFECE2; --accent-text: #FFFFFF;
+      --success-bg: #E2F2E7; --success-text: #1D653B; --warn-bg: #FCF1D6; --warn-text: #945B0B;
+      --danger-bg: #FBE6E4; --danger-text: #AD2A1E; --flash: rgba(82, 120, 94, 0.22);
+    }
+    body[data-theme="latte"] {
+      --bg-page: #F4EDE4; --bg-card: #FBF7F1; --bg-muted: #EAE0D2; --bg-hover: #F1E7D9;
+      --border: #DCCEC0; --text-main: #3C2E26; --text-muted: #7A675C;
+      --accent: #826255; --accent-hover: #6E5145; --accent-soft: #ECE1DC; --accent-text: #FFFFFF;
+      --success-bg: #E6F2E8; --success-text: #22643D; --warn-bg: #FBF0D9; --warn-text: #8F5609;
+      --danger-bg: #F9E5E3; --danger-text: #AA261B; --flash: rgba(130, 98, 85, 0.22);
+    }
+    body[data-theme="midnight"] {
+      --bg-page: #1C1A18; --bg-card: #272320; --bg-muted: #322D29; --bg-hover: #2E2925;
+      --border: #3F3833; --text-main: #F5EFE6; --text-muted: #B6A89D;
+      --accent: #E2A25E; --accent-hover: #CE8D49; --accent-soft: rgba(226, 162, 94, 0.16); --accent-text: #1C1A18;
+      --success-bg: rgba(52, 211, 153, 0.15); --success-text: #6EE7B7; --warn-bg: rgba(251, 191, 36, 0.16); --warn-text: #FCD34D;
+      --danger-bg: rgba(248, 113, 113, 0.16); --danger-text: #FCA5A5; --flash: rgba(226, 162, 94, 0.25);
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-page); color: var(--text-main); }
+    h1, h2, h3, .font-display, .num-badge { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; }
+    .cozy-card { background-color: var(--bg-card); border-color: var(--border); color: var(--text-main); }
+    .cozy-muted { background-color: var(--bg-muted); border-color: var(--border); color: var(--text-main); }
+    .cozy-text-muted { color: var(--text-muted); }
+    .cozy-border { border-color: var(--border); }
+    .cozy-accent-btn { background-color: var(--accent); color: var(--accent-text); }
+    .cozy-accent-btn:hover { background-color: var(--accent-hover); }
+    .cozy-accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .cozy-row:hover { background-color: var(--bg-hover); }
+    .cozy-input { background-color: var(--bg-muted); border-color: var(--border); color: var(--text-main); }
+    .badge-ok { background-color: var(--success-bg); color: var(--success-text); }
+    .badge-low { background-color: var(--warn-bg); color: var(--warn-text); }
+    .badge-out { background-color: var(--danger-bg); color: var(--danger-text); }
+    .summary-card-active { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft); }
+    @keyframes rowFlash { 0% { background-color: var(--flash); } 100% { background-color: transparent; } }
+    .row-flash { animation: rowFlash 0.65s ease-out; }
+    @media print { .no-print { display: none !important; } .print-only { display: block !important; } }
+    .print-only { display: none; }
+  </style>
+</head>
+<body data-theme="cream" class="min-h-screen antialiased">
+
+  <header class="cozy-card border-b sticky top-0 z-30 no-print shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl cozy-accent-btn flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-xl font-bold leading-none truncate">ElectroStock</h1>
+          <div class="flex items-center gap-1.5 text-[11px] cozy-text-muted mt-0.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="saveStatus">Saved locally</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full cozy-muted border mr-1">
+          <button data-theme-btn="cream" class="theme-swatch w-5 h-5 rounded-full border-2" style="background:#C46B48;"></button>
+          <button data-theme-btn="sage" class="theme-swatch w-5 h-5 rounded-full border-2" style="background:#52785E;"></button>
+          <button data-theme-btn="latte" class="theme-swatch w-5 h-5 rounded-full border-2" style="background:#826255;"></button>
+          <button data-theme-btn="midnight" class="theme-swatch w-5 h-5 rounded-full border-2" style="background:#272320;"></button>
+        </div>
+
+        <button id="openSamplesBtn" class="px-3 py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden sm:inline">Samples</span>
+        </button>
+        <button id="openBackupBtn" class="px-3 py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i><span class="hidden sm:inline">Backup</span>
+        </button>
+        <button id="openLiveSyncBtn" class="px-3 py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="wifi" class="w-4 h-4"></i><span class="hidden sm:inline">Live Sync</span>
+        </button>
+        <button id="openActivityBtn" class="relative px-3 py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4"></i><span class="hidden md:inline">Activity</span>
+          <span id="activityBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full cozy-accent-btn text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button id="exportCsvBtn" class="p-2 sm:px-3 sm:py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Export CSV">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="printBtn" class="p-2 sm:px-3 sm:py-2 rounded-full cozy-muted border text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Print">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+        </button>
+        <button id="openBillPageBtn" class="px-3.5 py-2 rounded-full cozy-accent-soft border cozy-border text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <i data-lucide="receipt" class="w-4 h-4"></i><span>Bill</span>
+          <span id="billCountBadge" class="hidden px-1.5 rounded-full cozy-accent-btn text-[10px] font-bold">0</span>
+        </button>
+        <button id="openAddModalBtn" class="px-4 py-2 rounded-full cozy-accent-btn text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i><span>Add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="print-only p-4 border-b mb-4">
+    <h1 class="text-2xl font-bold">ElectroStock — Shop Inventory Sheet</h1>
+    <p id="printDate" class="text-xs text-gray-600 mt-1"></p>
+  </div>
+
+  <main id="inventoryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+      <button id="cardAllBtn" class="text-left cozy-card rounded-3xl border p-4 sm:p-5 shadow-sm">
+        <div class="text-xs sm:text-sm font-semibold cozy-text-muted">Total Items</div>
+        <div id="statItems" class="text-3xl font-bold num-badge mt-1">0</div>
+      </button>
+      <div class="cozy-card rounded-3xl border p-4 sm:p-5 shadow-sm">
+        <div class="text-xs sm:text-sm font-semibold cozy-text-muted">Total Units</div>
+        <div id="statUnits" class="text-3xl font-bold num-badge mt-1">0</div>
+      </div>
+      <button id="cardLowBtn" class="text-left cozy-card rounded-3xl border p-4 sm:p-5 shadow-sm">
+        <div class="text-xs sm:text-sm font-semibold cozy-text-muted">Low Stock</div>
+        <div id="statLow" class="text-3xl font-bold num-badge mt-1">0</div>
+      </button>
+      <button id="cardOutBtn" class="text-left cozy-card rounded-3xl border p-4 sm:p-5 shadow-sm">
+        <div class="text-xs sm:text-sm font-semibold cozy-text-muted">Out of Stock</div>
+        <div id="statOut" class="text-3xl font-bold num-badge mt-1">0</div>
+      </button>
+    </section>
+
+    <section id="filterSection" class="cozy-card rounded-3xl border p-4 shadow-sm space-y-3 no-print">
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <input id="searchInput" type="text" placeholder="Search Category, Company, Model, Colour, Size..." class="w-full px-4 py-2.5 rounded-full border cozy-input text-sm" />
+          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold">✕</button>
+        </div>
+        <select id="categoryFilter" class="md:w-48 px-4 py-2.5 rounded-full border cozy-input text-sm font-semibold"><option value="ALL">All Categories</option></select>
+        <select id="companyFilter" class="md:w-48 px-4 py-2.5 rounded-full border cozy-input text-sm font-semibold"><option value="ALL">All Companies</option></select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-status="all" class="status-pill px-4 py-1.5 rounded-full text-xs font-semibold cozy-accent-btn">All Items</button>
+        <button data-status="in" class="status-pill px-4 py-1.5 rounded-full text-xs font-semibold cozy-muted border">In Stock</button>
+        <button data-status="low" class="status-pill px-4 py-1.5 rounded-full text-xs font-semibold cozy-muted border">Low Stock</button>
+        <button data-status="out" class="status-pill px-4 py-1.5 rounded-full text-xs font-semibold cozy-muted border">Out of Stock</button>
+        <span id="resultCount" class="ml-auto text-xs font-semibold cozy-text-muted">0 shown</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t cozy-border">
+        <button id="autoFillSelectedCatBtn" type="button" class="px-3 py-1 rounded-full cozy-accent-soft border cozy-border text-[11px] font-bold">
+          <span id="autoFillSelectedCatLabel">Auto-Fill Selected</span>
+        </button>
+        <button id="openRenameCategoryInlineBtn" type="button" class="px-3 py-1 rounded-full cozy-muted border cozy-border text-[11px] font-bold">Edit Category</button>
+        <div id="categoryQuickFillBar" class="flex items-center gap-2 overflow-x-auto"></div>
+      </div>
+      <div id="addCategoryInlineRow" class="hidden flex gap-2">
+        <input id="newCategoryNameInput" type="text" placeholder="New category name..." class="flex-1 px-3 py-1.5 rounded-full border cozy-input text-xs" />
+        <button id="confirmAddCategoryBtn" type="button" class="px-3 py-1.5 rounded-full cozy-accent-btn text-xs font-bold">Create</button>
+        <button id="cancelAddCategoryBtn" type="button" class="px-3 py-1.5 rounded-full cozy-muted border text-xs">Cancel</button>
+      </div>
+      <div id="editCategoryInlineRow" class="hidden flex flex-wrap gap-2">
+        <select id="renameCategorySourceSelect" class="px-3 py-1.5 rounded-full border cozy-input text-xs"></select>
+        <input id="renameCategoryTargetInput" type="text" placeholder="New name..." class="flex-1 px-3 py-1.5 rounded-full border cozy-input text-xs" />
+        <button id="confirmRenameCategoryBtn" type="button" class="px-3 py-1.5 rounded-full cozy-accent-btn text-xs font-bold">Rename</button>
+        <button id="deleteCategoryBtn" type="button" class="px-3 py-1.5 rounded-full badge-out text-xs font-bold">Delete</button>
+        <button id="cancelRenameCategoryBtn" type="button" class="px-3 py-1.5 rounded-full cozy-muted border text-xs">Close</button>
+        <div id="deleteCategoryConfirmRow" class="hidden w-full flex items-center justify-between gap-2 text-xs">
+          <span id="deleteCategoryInfoText"></span>
+          <div class="flex gap-1.5">
+            <button id="confirmDeleteMoveOtherBtn" type="button" class="px-2.5 py-1 rounded-full cozy-accent-soft text-[11px] font-bold">Move to Other</button>
+            <button id="confirmDeleteWithItemsBtn" type="button" class="px-2.5 py-1 rounded-full badge-out text-[11px] font-bold">Delete items</button>
+            <button id="cancelDeleteCategoryBtn" type="button" class="px-2.5 py-1 rounded-full cozy-muted border text-[11px]">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cozy-card rounded-3xl border shadow-sm overflow-hidden">
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="cozy-muted border-b cozy-border text-xs uppercase cozy-text-muted font-bold">
+              <th class="py-3.5 px-4">#</th><th class="py-3.5 px-4">Category</th><th class="py-3.5 px-4">Company</th>
+              <th class="py-3.5 px-4">Model</th><th class="py-3.5 px-4">Colour</th><th class="py-3.5 px-4">Size</th>
+              <th class="py-3.5 px-4 text-right">Rate</th><th class="py-3.5 px-4 text-center">Qty</th>
+              <th class="py-3.5 px-4 text-center">Status</th><th class="py-3.5 px-4 text-right no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y cozy-border text-sm"></tbody>
+        </table>
+      </div>
+      <div id="mobileCards" class="md:hidden divide-y cozy-border no-print"></div>
+      <div id="emptyState" class="hidden py-12 text-center space-y-3">
+        <h3 class="text-lg font-bold">No items found</h3>
+        <div class="flex justify-center gap-2">
+          <button id="emptyAddBtn" class="px-4 py-2 rounded-full cozy-accent-btn text-xs font-bold">Add Item</button>
+          <button id="emptySamplesBtn" class="px-4 py-2 rounded-full cozy-muted border text-xs font-semibold">Load Samples</button>
+          <button id="emptyResetBtn" class="px-4 py-2 rounded-full cozy-muted border text-xs font-semibold">Reset</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="billingPage" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5 no-print">
+    <div class="cozy-card rounded-3xl border p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="backToStockBtn" class="px-4 py-2 rounded-full cozy-muted border text-xs font-bold">← Back to Stock</button>
+        <div>
+          <h2 class="text-xl font-bold">Counter Bill Calculator</h2>
+          <p id="billMetaLine" class="text-xs cozy-text-muted"></p>
+        </div>
+      </div>
+      <button id="clearBillBtn" class="px-4 py-2 rounded-full badge-out text-xs font-bold">Clear Bill</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-6 cozy-card rounded-3xl border p-4 space-y-3">
+        <input id="billSearchInput" type="text" placeholder="Search item to bill..." class="w-full px-4 py-2 rounded-full border cozy-input text-xs" />
+        <div id="billCategoryChips" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2">
+          <input id="customBillName" type="text" placeholder="Custom item name" class="flex-1 px-3 py-2 rounded-full border cozy-input text-xs" />
+          <input id="customBillRate" type="number" min="0" placeholder="₹ Rate" class="w-24 px-3 py-2 rounded-full border cozy-input text-xs text-center" />
+          <button id="addCustomBillBtn" type="button" class="px-4 py-2 rounded-full cozy-accent-btn text-xs font-bold">Add</button>
+        </div>
+        <div id="billCatalogList" class="max-h-96 overflow-y-auto divide-y cozy-border rounded-2xl border cozy-border"></div>
+      </div>
+
+      <div class="lg:col-span-6 cozy-card rounded-3xl border p-4 space-y-3">
+        <div class="flex justify-between text-xs font-bold"><span>Current Bill</span><span id="billItemSummary" class="cozy-text-muted">0 lines</span></div>
+        <div id="billLinesContainer" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="billCustomerName" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-full border cozy-input text-xs" />
+          <input id="billCustomerPhone" type="tel" placeholder="Phone (WhatsApp)" class="px-3 py-2 rounded-full border cozy-input text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="flex rounded-full border cozy-border overflow-hidden cozy-muted">
+            <input id="billDiscountVal" type="number" min="0" value="0" class="w-full px-2 py-1.5 bg-transparent text-center font-bold" />
+            <select id="billDiscountType" class="px-2 bg-transparent font-bold"><option value="flat">₹</option><option value="pct">%</option></select>
+          </div>
+          <select id="billGstRate" class="px-3 py-1.5 rounded-full border cozy-input font-bold">
+            <option value="0">0% GST</option><option value="5">5% GST</option><option value="12">12% GST</option><option value="18">18% GST</option><option value="28">28% GST</option>
+          </select>
+          <label class="flex items-center justify-between px-3 py-1.5 rounded-full cozy-muted border cursor-pointer">
+            <span>Round</span><input id="billRoundOff" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="p-3 rounded-2xl cozy-muted border space-y-1 text-xs">
+          <div class="flex justify-between"><span>Subtotal</span><span id="billSubtotal" class="font-bold">₹0</span></div>
+          <div class="flex justify-between"><span>Discount</span><span id="billDiscountAmt" class="font-bold">−₹0</span></div>
+          <div class="flex justify-between"><span>GST</span><span id="billGstAmt" class="font-bold">+₹0</span></div>
+          <div class="flex justify-between text-base font-bold pt-1 border-t cozy-border"><span>Total</span><span id="billGrandTotal" style="color:var(--accent);">₹0</span></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex gap-1.5">
+            <button type="button" data-pay="Cash" class="pay-mode-btn px-3 py-1 rounded-full font-bold cozy-accent-btn">Cash</button>
+            <button type="button" data-pay="UPI" class="pay-mode-btn px-3 py-1 rounded-full font-bold cozy-muted border">UPI</button>
+            <button type="button" data-pay="Card" class="pay-mode-btn px-3 py-1 rounded-full font-bold cozy-muted border">Card</button>
+          </div>
+          <input id="billAmountPaid" type="number" min="0" placeholder="Paid ₹" class="w-24 px-3 py-1.5 rounded-full border cozy-input text-center font-bold" />
+          <span id="billBalanceLabel" class="hidden"></span><span id="billBalanceVal" class="font-bold">₹0</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button id="copyBillBtn" type="button" class="py-2 rounded-full cozy-muted border text-xs font-bold">Copy</button>
+          <button id="printBillBtn" type="button" class="py-2 rounded-full cozy-muted border text-xs font-bold">Print</button>
+          <button id="shareWhatsAppBtn" type="button" class="py-2 rounded-full badge-ok text-xs font-bold">WhatsApp</button>
+          <button id="completeBillBtn" type="button" class="py-2 rounded-full cozy-accent-btn text-xs font-bold">Complete</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cozy-card rounded-3xl border p-4 space-y-3">
+      <div class="flex justify-between items-center gap-2">
+        <h3 class="text-base font-bold">Past Bills</h3>
+        <input id="pastBillsSearch" type="text" placeholder="Search bill #, name, phone..." class="w-60 px-3.5 py-1.5 rounded-full border cozy-input text-xs" />
+      </div>
+      <div id="pastBillsList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </section>
+
+  <!-- Modals -->
+  <div id="pastBillModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <div class="cozy-card w-full max-w-md rounded-3xl border p-5 space-y-3">
+      <div class="flex justify-between items-start"><div><h3 id="pastBillModalTitle" class="font-bold"></h3><p id="pastBillModalMeta" class="text-xs cozy-text-muted"></p></div><button id="closePastBillModalBtn">✕</button></div>
+      <div id="pastBillModalBody" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+      <div class="flex justify-end gap-2">
+        <button id="reprintPastBillBtn" type="button" class="px-4 py-1.5 rounded-full cozy-muted border text-xs font-bold">Reprint</button>
+        <button id="resharePastBillBtn" type="button" class="px-4 py-1.5 rounded-full badge-ok text-xs font-bold">WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <form id="itemForm" class="cozy-card w-full max-w-lg rounded-3xl border p-6 space-y-3">
+      <div class="flex justify-between items-center"><h2 id="modalTitle" class="text-lg font-bold">Add Item</h2><button type="button" id="closeItemModalBtn">✕</button></div>
+      <input type="hidden" id="editItemId" />
+      <div class="grid grid-cols-2 gap-3">
+        <input id="inputCategory" list="categorySuggestions" required placeholder="Category" class="px-4 py-2 rounded-full border cozy-input text-sm" />
+        <datalist id="categorySuggestions"><option value="Winter"></option><option value="Wiring"></option><option value="Lighting"></option><option value="Fans & Cooling"></option><option value="Other"></option></datalist>
+        <input id="inputCompany" required placeholder="Company" class="px-4 py-2 rounded-full border cozy-input text-sm" />
+      </div>
+      <input id="inputModel" required placeholder="Model" class="w-full px-4 py-2 rounded-full border cozy-input text-sm" />
+      <div class="grid grid-cols-3 gap-2">
+        <input id="inputColour" placeholder="Colour" class="px-3 py-2 rounded-full border cozy-input text-sm" />
+        <input id="inputSize" placeholder="Size" class="px-3 py-2 rounded-full border cozy-input text-sm" />
+        <input id="inputPrice" type="number" min="0" step="any" placeholder="Rate ₹" class="px-3 py-2 rounded-full border cozy-input text-sm text-center" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="inputQty" type="number" min="0" required value="1" class="px-4 py-2 rounded-full border cozy-input text-sm text-center" />
+        <input id="inputMin" type="number" min="0" value="3" class="px-4 py-2 rounded-full border cozy-input text-sm text-center" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelItemModalBtn" class="px-4 py-2 rounded-full cozy-muted border text-sm">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-full cozy-accent-btn text-sm font-bold">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="bulkModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <div class="cozy-card w-full max-w-sm rounded-3xl border p-5 space-y-3">
+      <div class="flex justify-between"><div><h3 class="font-bold">Quick Adjust</h3><p id="bulkItemLabel" class="text-xs cozy-text-muted"></p></div><button id="closeBulkBtn">✕</button></div>
+      <div class="grid grid-cols-4 gap-2">
+        <button data-delta="-10" class="bulk-delta py-2 rounded-full badge-out font-bold text-xs">−10</button>
+        <button data-delta="-5" class="bulk-delta py-2 rounded-full badge-out font-bold text-xs">−5</button>
+        <button data-delta="5" class="bulk-delta py-2 rounded-full badge-ok font-bold text-xs">+5</button>
+        <button data-delta="10" class="bulk-delta py-2 rounded-full badge-ok font-bold text-xs">+10</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="bulkExactInput" type="number" min="0" class="flex-1 px-3 py-2 rounded-full border cozy-input text-center font-bold" />
+        <button id="bulkExactSaveBtn" class="px-5 py-2 rounded-full cozy-accent-btn text-xs font-bold">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="samplesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <div class="cozy-card w-full max-w-md rounded-3xl border p-5 space-y-3">
+      <div class="flex justify-between"><h3 class="font-bold">Sample Presets</h3><button id="closeSamplesBtn">✕</button></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button data-preset="fans" class="preset-btn p-3 rounded-2xl cozy-muted border text-left text-xs font-bold">Fans & Cooling</button>
+        <button data-preset="lighting" class="preset-btn p-3 rounded-2xl cozy-muted border text-left text-xs font-bold">Lighting & Wiring</button>
+        <button data-preset="winter" class="preset-btn p-3 rounded-2xl cozy-muted border text-left text-xs font-bold">Winter Essentials</button>
+        <button data-preset="mixed" class="preset-btn p-3 rounded-2xl cozy-accent-soft border text-left text-xs font-bold">Full Mixed Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <div class="cozy-card w-full max-w-lg rounded-3xl border p-5 space-y-3">
+      <div class="flex justify-between"><h2 class="font-bold">Backup & Recovery</h2><button id="closeBackupBtn">✕</button></div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <button id="exportJsonBtn" type="button" class="py-2 rounded-full cozy-accent-btn font-bold">Export JSON</button>
+        <label class="py-2 rounded-full cozy-muted border text-center font-bold cursor-pointer">Import JSON<input id="importJsonInput" type="file" accept=".json" class="hidden" /></label>
+        <button id="takeSnapshotNowBtn" type="button" class="py-2 rounded-full cozy-muted border font-bold">Snapshot</button>
+      </div>
+      <div id="importPreviewBox" class="hidden p-3 rounded-2xl cozy-accent-soft space-y-2 text-xs">
+        <div id="importPreviewText"></div>
+        <div class="flex justify-end gap-2"><button id="cancelImportBtn" type="button" class="px-3 py-1 rounded-full cozy-card border">Cancel</button><button id="confirmImportBtn" type="button" class="px-3 py-1 rounded-full cozy-accent-btn font-bold">Restore</button></div>
+      </div>
+      <div id="snapshotList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <div id="liveSyncModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 no-print">
+    <div class="cozy-card w-full max-w-lg rounded-3xl border p-5 space-y-3 text-xs">
+      <div class="flex justify-between"><h2 class="text-lg font-bold">Live Cloud Sync</h2><button id="closeLiveSyncBtn">✕</button></div>
+      <div class="p-3 rounded-2xl cozy-muted border flex items-center justify-between gap-2">
+        <div id="liveSyncDetailText">Checking...</div>
+        <div class="flex gap-1.5">
+          <button id="copyFirestoreRulesBtn" type="button" class="px-2.5 py-1 rounded-full cozy-muted border font-bold">Rules</button>
+          <button id="fillSampleCloudBtn" type="button" class="px-2.5 py-1 rounded-full cozy-accent-soft font-bold">Sample</button>
+          <button id="forceSyncNowBtn" type="button" class="px-3 py-1 rounded-full cozy-accent-btn font-bold">Sync Now</button>
+        </div>
+      </div>
+      <div id="firestoreRulesHelpBox" class="hidden p-3 rounded-2xl cozy-accent-soft">
+        <pre class="text-[10px] overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{roomId}/public/data/{col}/{docId} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+      </div>
+      <input id="liveRoomInput" type="text" placeholder="Room ID" class="w-full px-4 py-2 rounded-full border cozy-input font-bold" />
+      <textarea id="liveFirebaseConfigInput" rows="4" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full p-3 rounded-2xl border cozy-input font-mono"></textarea>
+      <div class="flex justify-between">
+        <button id="clearLiveConfigBtn" type="button" class="px-3 py-1.5 rounded-full badge-out font-bold">Reset</button>
+        <div class="flex gap-2">
+          <button id="cancelLiveSyncBtn" type="button" class="px-3 py-1.5 rounded-full cozy-muted border">Cancel</button>
+          <button id="saveLiveSyncBtn" type="button" class="px-4 py-1.5 rounded-full cozy-accent-btn font-bold">Connect Live</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="activityBackdrop" class="hidden fixed inset-0 z-40 bg-black/40 no-print"></div>
+  <aside id="activityDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm cozy-card border-l transform translate-x-full transition-transform flex flex-col no-print">
+    <div class="p-4 border-b cozy-border flex justify-between items-center"><h2 class="font-bold">Activity Log</h2><button id="closeActivityBtn">✕</button></div>
+    <div class="p-3 cozy-muted border-b flex justify-between items-center text-xs"><span>Undo last change</span><button id="undoBtn" disabled class="px-3 py-1 rounded-full cozy-accent-btn font-bold disabled:opacity-40">Undo</button></div>
+    <div id="activityList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+  </aside>
+
+  <div id="billScreenshotModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 no-print">
+    <div class="cozy-card w-full max-w-md rounded-3xl border p-5 space-y-3">
+      <div class="flex justify-between items-start"><div><h3 class="font-bold">Bill Receipt Screenshot</h3><p id="billScreenshotMeta" class="text-xs cozy-text-muted"></p></div><button id="closeBillScreenshotBtn">✕</button></div>
+      <img id="billScreenshotPreview" alt="Bill screenshot" class="w-full rounded-2xl border cozy-border" />
+      <div class="flex justify-end gap-2">
+        <button id="downloadBillScreenshotBtn" type="button" class="px-4 py-2 rounded-full cozy-muted border text-xs font-bold">Download PNG</button>
+        <button id="sendBillScreenshotWaBtn" type="button" class="px-4 py-2 rounded-full badge-ok text-xs font-bold">Send on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full shadow-lg text-sm font-semibold cozy-accent-btn no-print"></div>
+
+  <script>
+    const STORAGE_KEY_ITEMS = 'electrostock_preview_items_v2';
+    const STORAGE_KEY_LOGS = 'electrostock_preview_logs_v2';
+    const STORAGE_KEY_THEME = 'electrostock_preview_theme_v2';
+    const STORAGE_KEY_BACKUPS = 'electrostock_backups_v1';
+    const STORAGE_KEY_BILLS = 'electrostock_past_bills_v1';
+    const STORAGE_KEY_CLOUD_CFG = 'electrostock_cloud_config_v1';
+    const STORAGE_KEY_ROOM_ID = 'electrostock_sync_room_v1';
+    const STORAGE_KEY_CUSTOM_CATS = 'electrostock_custom_categories_v1';
+    const STORAGE_KEY_DELETED_CATS = 'electrostock_deleted_categories_v1';
+    const DEFAULT_CATEGORIES = ['Winter', 'Wiring', 'Lighting', 'Fans & Cooling', 'Switches & Accessories', 'Kitchen & Home', 'Power & Chargers', 'Other'];
+    const SAMPLE_PRESETS = {
+      fans: [{ category: 'Fans & Cooling', company: 'Havells', model: 'Ambrose ES Ceiling Fan', colour: 'Ivory', size: '1200mm', price: 1850, qty: 8, minAlert: 3 }],
+      lighting: [{ category: 'Lighting', company: 'Syska', model: 'LED Bulb', colour: 'Cool White', size: '9W', price: 110, qty: 24, minAlert: 6 }],
+      winter: [{ category: 'Winter', company: 'Bajaj', model: 'Minor Quartz Room Heater', colour: 'White', size: '800W', price: 1150, qty: 7, minAlert: 3 }],
+      mixed: [
+        { category: 'Fans & Cooling', company: 'Havells', model: 'Ambrose ES Ceiling Fan', colour: 'Ivory', size: '1200mm', price: 1850, qty: 8, minAlert: 3 },
+        { category: 'Lighting', company: 'Syska', model: 'LED Bulb', colour: 'Cool White', size: '9W', price: 110, qty: 24, minAlert: 6 },
+        { category: 'Winter', company: 'Bajaj', model: 'Minor Quartz Room Heater', colour: 'White', size: '800W', price: 1150, qty: 2, minAlert: 3 }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const makeId = () => 'item_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    const normalizeCategoryKey = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const escapeHtml = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const formatINR = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 }).format(Number(n) || 0);
+
+    let items = [], logs = [], pastBills = [], customCategories = [], deletedCategories = [], billLines = [];
+    let statusFilter = 'all', bulkTargetId = null, billCategory = 'ALL', billPaymentMode = 'Cash', billSeq = 101, activePastBillId = null;
+    let pendingImportData = null, pendingScreenshotBlob = null, pendingScreenshotDataUrl = '', pendingScreenshotFilename = 'ElectroStock_Bill.png', pendingScreenshotText = '', pendingScreenshotPhone = '';
+    let toastTimer = null, syncChannel = null;
+
+    // Single cleaned Firebase + MQTT Bridge section
+    const MANUAL_FIREBASE_CONFIG = null;
+    const DEFAULT_ROOM_ID = 'electrostock-default';
+    const clientInstanceId = 'client_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    let activeRoomId = DEFAULT_ROOM_ID, cloudReady = false, cloudUser = null, cloudDb = null, cloudAuth = null, cloudApp = null;
+    let cloudSyncTimer = null, cloudWriteQueue = Promise.resolve(), isRemoteUpdate = false, remoteLockDepth = 0, remoteLockTimer = null;
+    let lastSyncedSignature = '', unsubCloudState = null, cloudPermissionBlocked = false, hasShownPermissionNotice = false;
+    let bridgeClient = null, bridgeConnected = false, bridgeTopic = '', bridgeReconnectTimer = null;
+
+    function loadJSON(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; } }
+    function getItemRate(item) { const v = item?.price ?? item?.rate; return Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0; }
+    function inferCategory(item = {}) {
+      const t = `${item.category || ''} ${item.model || ''}`.toLowerCase();
+      if (t.includes('heater') || t.includes('geyser')) return 'Winter';
+      if (t.includes('wire')) return 'Wiring';
+      if (t.includes('bulb') || t.includes('led')) return 'Lighting';
+      if (t.includes('fan')) return 'Fans & Cooling';
+      return 'Other';
+    }
+    function getKnownCategories() {
+      const del = new Set(deletedCategories.map(normalizeCategoryKey));
+      return [...new Map([...DEFAULT_CATEGORIES, ...customCategories].filter(c => !del.has(normalizeCategoryKey(c))).map(c => [normalizeCategoryKey(c), c.trim()])).values()];
+    }
+    function getActiveRoomId() { return String(localStorage.getItem(STORAGE_KEY_ROOM_ID) || '').trim() || DEFAULT_ROOM_ID; }
+    function getBridgeTopic(roomId) { return `electrostock/v1/room/${String(roomId || DEFAULT_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, '_')}/state`; }
+    function computeSyncSignature() { return `${billSeq}#${pastBills.length}#${items.map(i => `${i.id}:${i.qty}:${getItemRate(i)}`).join('|')}`; }
+    function setSyncStatus(label, dot = 'bg-emerald-500') { if ($('saveStatus')) $('saveStatus').textContent = label; if ($('syncDot')) $('syncDot').className = `w-2 h-2 rounded-full inline-block ${dot}`; }
+
+    function parseFlexibleConfig(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'object') return raw;
+      const t = String(raw).trim();
+      try { return JSON.parse(t); } catch {}
+      return JSON.parse(t.replace(/^(?:const|let|var)\s+\w+\s*=\s*/, '').replace(/;\s*$/, '').replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":').replace(/'([^']*)'/g, '"$1"'));
+    }
+    function resolveFirebaseConfig() {
+      if (MANUAL_FIREBASE_CONFIG?.apiKey) return { config: MANUAL_FIREBASE_CONFIG };
+      try { const cfg = parseFlexibleConfig(localStorage.getItem(STORAGE_KEY_CLOUD_CFG)); if (cfg?.apiKey && cfg?.projectId) return { config: cfg }; } catch {}
+      return { config: null };
+    }
+
+    function updateLiveSyncModalUI() {
+      const room = getActiveRoomId();
+      if ($('liveRoomInput') && document.activeElement !== $('liveRoomInput')) $('liveRoomInput').value = room;
+      if ($('liveFirebaseConfigInput') && document.activeElement !== $('liveFirebaseConfigInput')) $('liveFirebaseConfigInput').value = localStorage.getItem(STORAGE_KEY_CLOUD_CFG) || '';
+      $('firestoreRulesHelpBox')?.classList.toggle('hidden', !cloudPermissionBlocked);
+      if ($('liveSyncDetailText')) {
+        $('liveSyncDetailText').textContent = cloudReady && cloudUser ? `Firestore Room "${room}" connected` : (bridgeConnected ? `Room "${room}" • Bridge active` : `Room "${room}" • Local/Tab active`);
+      }
+    }
+
+    function refreshLiveBadgeStatus() {
+      activeRoomId = getActiveRoomId();
+      setSyncStatus(cloudReady && cloudUser ? `Live • ${activeRoomId}` : (bridgeConnected ? `Bridge • ${activeRoomId}` : 'Local + Tab Live'), cloudPermissionBlocked ? 'bg-amber-500' : 'bg-emerald-500');
+      updateLiveSyncModalUI();
+    }
+
+    function publishBridgeSnapshot() {
+      if (isRemoteUpdate) return;
+      const packet = { sender: clientInstanceId, sentAt: Date.now(), items, logs: logs.slice(0, 30), pastBills: pastBills.slice(0, 100), customCategories, billSeq };
+      try { syncChannel?.postMessage(packet); } catch {}
+      if (bridgeClient && bridgeConnected && bridgeTopic) {
+        try { bridgeClient.publish(bridgeTopic, JSON.stringify(packet), { qos: 0, retain: false }); } catch {}
+      }
+    }
+
+    function initRealtimeRoomBridge() {
+      activeRoomId = getActiveRoomId();
+      bridgeTopic = getBridgeTopic(activeRoomId);
+      if (bridgeReconnectTimer) clearTimeout(bridgeReconnectTimer);
+      if (bridgeClient) { try { bridgeClient.end(true); } catch {} bridgeClient = null; bridgeConnected = false; }
+      if (!window.mqtt?.connect) { refreshLiveBadgeStatus(); return; }
+      const client = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: `${clientInstanceId}_${Math.random().toString(36).slice(2, 6)}`, clean: true, reconnectPeriod: 2000 });
+      bridgeClient = client;
+      client.on('connect', () => { if (bridgeClient !== client) return; bridgeConnected = true; client.subscribe(bridgeTopic, { qos: 0 }); refreshLiveBadgeStatus(); publishBridgeSnapshot(); });
+      client.on('message', (topic, buf) => {
+        if (topic !== bridgeTopic) return;
+        try { const p = JSON.parse(buf.toString('utf8')); if (p && p.sender !== clientInstanceId) applyIncomingSnapshotPayload(p, true); } catch {}
+      });
+      client.on('offline', () => { if (bridgeClient === client) { bridgeConnected = false; refreshLiveBadgeStatus(); } });
+    }
+
+    function applyIncomingSnapshotPayload(payload = {}, fromCloud = false) {
+      isRemoteUpdate = true; remoteLockDepth += 1; clearTimeout(remoteLockTimer);
+      try {
+        if (Array.isArray(payload.items)) {
+          items = payload.items.map(i => ({ ...i, category: i.category || inferCategory(i), price: getItemRate(i), qty: Math.max(0, Number(i.qty) || 0), updatedAt: Number(i.updatedAt) || Date.now() }));
+          localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+        }
+        if (Array.isArray(payload.logs)) { logs = payload.logs.slice(0, 30); localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs)); }
+        if (Array.isArray(payload.pastBills)) { pastBills = payload.pastBills.slice(0, 100); localStorage.setItem(STORAGE_KEY_BILLS, JSON.stringify(pastBills)); }
+        if (Array.isArray(payload.customCategories)) { customCategories = payload.customCategories; localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories)); }
+        if (typeof payload.billSeq === 'number' && payload.billSeq > billSeq) billSeq = payload.billSeq;
+        lastSyncedSignature = computeSyncSignature();
+        renderAll(); renderActivityLog();
+      } finally {
+        remoteLockTimer = setTimeout(() => { remoteLockDepth = Math.max(0, remoteLockDepth - 1); if (!remoteLockDepth) isRemoteUpdate = false; }, 20);
+      }
+    }
+
+    function scheduleCloudSync(delayMs = 0) {
+      if (cloudPermissionBlocked || !cloudReady || !cloudUser || !cloudDb || isRemoteUpdate) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { cloudWriteQueue = cloudWriteQueue.then(syncToCloud).catch(() => {}); }, delayMs);
+    }
+
+    async function syncToCloud() {
+      if (cloudPermissionBlocked || !cloudUser || !cloudDb || !window.__ElectroCloud) return;
+      const { doc, setDoc } = window.__ElectroCloud;
+      const sig = computeSyncSignature();
+      if (sig === lastSyncedSignature) return;
+      try {
+        const ref = doc(cloudDb, 'artifacts', activeRoomId, 'public', 'data', 'electrostock_state', 'shared_shop');
+        await setDoc(ref, { items, logs: logs.slice(0, 30), pastBills: pastBills.slice(0, 100), customCategories, billSeq, updatedAt: Date.now() }, { merge: true });
+        lastSyncedSignature = sig;
+        refreshLiveBadgeStatus();
+      } catch (err) {
+        if (String(err?.code || '').includes('permission-denied')) { cloudPermissionBlocked = true; cloudReady = false; refreshLiveBadgeStatus(); }
+      }
+    }
+
+    async function initCloudSync() {
+      if (!window.__ElectroCloud) return;
+      activeRoomId = getActiveRoomId();
+      const { config } = resolveFirebaseConfig();
+      if (!config) { refreshLiveBadgeStatus(); return; }
+      try {
+        const { initializeApp, getAuth, signInAnonymously, getFirestore, doc, onSnapshot, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = window.__ElectroCloud;
+        unsubCloudState?.();
+        cloudApp = initializeApp(config, `electrostock_${activeRoomId}_${config.projectId}`);
+        try { cloudDb = initializeFirestore(cloudApp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch { cloudDb = getFirestore(cloudApp); }
+        cloudAuth = getAuth(cloudApp);
+        await signInAnonymously(cloudAuth);
+        cloudUser = cloudAuth.currentUser;
+        cloudReady = Boolean(cloudUser);
+        cloudPermissionBlocked = false;
+        refreshLiveBadgeStatus();
+        const ref = doc(cloudDb, 'artifacts', activeRoomId, 'public', 'data', 'electrostock_state', 'shared_shop');
+        unsubCloudState = onSnapshot(ref, (snap) => {
+          if (!snap.exists()) { cloudWriteQueue = cloudWriteQueue.then(syncToCloud).catch(() => {}); return; }
+          if (!snap.metadata?.hasPendingWrites) applyIncomingSnapshotPayload(snap.data() || {}, true);
+        }, (err) => {
+          if (String(err?.code || '').includes('permission-denied')) { cloudPermissionBlocked = true; cloudReady = false; refreshLiveBadgeStatus(); }
+        });
+        cloudWriteQueue = cloudWriteQueue.then(syncToCloud).catch(() => {});
+      } catch { refreshLiveBadgeStatus(); }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs.slice(0, 30)));
+      localStorage.setItem(STORAGE_KEY_BILLS, JSON.stringify(pastBills.slice(0, 100)));
+      localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories));
+      localStorage.setItem(STORAGE_KEY_DELETED_CATS, JSON.stringify(deletedCategories));
+      if (isRemoteUpdate) return;
+      publishBridgeSnapshot();
+      scheduleCloudSync(0);
+    }
+
+    function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200); }
+    function addLog(message, undo = null) { logs.unshift({ id: makeId(), message, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), undo }); logs = logs.slice(0, 30); saveState(); renderActivityLog(); }
+    function getStatus(item) { const q = Number(item.qty) || 0, m = Number(item.minAlert ?? 3); return q === 0 ? { key: 'out', label: 'Out', cls: 'badge-out' } : (q <= m ? { key: 'low', label: 'Low', cls: 'badge-low' } : { key: 'in', label: 'In Stock', cls: 'badge-ok' }); }
+
+    function renderActivityLog() {
+      $('undoBtn').disabled = !logs.some(l => l.undo);
+      $('activityList').innerHTML = logs.length ? logs.map(l => `<div class="p-2.5 rounded-2xl cozy-muted border"><div class="font-semibold">${escapeHtml(l.message)}</div><div class="cozy-text-muted">${escapeHtml(l.time)}</div></div>`).join('') : '<div class="text-center cozy-text-muted py-8">No activity yet.</div>';
+    }
+
+    function renderAll(flashId = null) {
+      $('statItems').textContent = items.length;
+      $('statUnits').textContent = items.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+      $('statLow').textContent = items.filter(i => getStatus(i).key === 'low').length;
+      $('statOut').textContent = items.filter(i => getStatus(i).key === 'out').length;
+      const cats = [...new Set([...getKnownCategories(), ...items.map(i => i.category || inferCategory(i))])];
+      const prevCat = $('categoryFilter').value || 'ALL';
+      $('categoryFilter').innerHTML = '<option value="ALL">All Categories</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      $('categoryFilter').value = cats.includes(prevCat) ? prevCat : 'ALL';
+      const comps = [...new Set(items.map(i => i.company).filter(Boolean))].sort();
+      const prevComp = $('companyFilter').value || 'ALL';
+      $('companyFilter').innerHTML = '<option value="ALL">All Companies</option>' + comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      $('companyFilter').value = comps.includes(prevComp) ? prevComp : 'ALL';
+      const q = $('searchInput').value.trim().toLowerCase();
+      const filtered = items.filter(i => ($('categoryFilter').value === 'ALL' || (i.category || inferCategory(i)) === $('categoryFilter').value) && ($('companyFilter').value === 'ALL' || i.company === $('companyFilter').value) && (statusFilter === 'all' || getStatus(i).key === statusFilter) && (!q || `${i.category} ${i.company} ${i.model} ${i.colour || ''} ${i.size || ''}`.toLowerCase().includes(q)));
+      $('resultCount').textContent = `${filtered.length} shown`;
+      $('emptyState').classList.toggle('hidden', filtered.length > 0);
+      $('tableBody').innerHTML = filtered.map((item, idx) => {
+        const st = getStatus(item);
+        return `<tr class="cozy-row ${flashId === item.id ? 'row-flash' : ''}"><td class="py-3 px-4">${idx + 1}</td><td class="py-3 px-4">${escapeHtml(item.category || inferCategory(item))}</td><td class="py-3 px-4 font-bold">${escapeHtml(item.company)}</td><td class="py-3 px-4">${escapeHtml(item.model)}</td><td class="py-3 px-4">${escapeHtml(item.colour || '—')}</td><td class="py-3 px-4">${escapeHtml(item.size || '—')}</td><td class="py-3 px-4 text-right font-bold">${getItemRate(item) ? formatINR(getItemRate(item)) : '—'}</td><td class="py-3 px-4 text-center"><button data-action="dec" data-id="${item.id}" class="px-2 rounded-full badge-out font-bold">−</button> <button data-action="bulk" data-id="${item.id}" class="px-3 py-0.5 rounded-full cozy-muted border font-bold">${item.qty}</button> <button data-action="inc" data-id="${item.id}" class="px-2 rounded-full badge-ok font-bold">+</button></td><td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.cls}">${st.label}</span></td><td class="py-3 px-4 text-right no-print"><button data-action="bill" data-id="${item.id}" class="px-2 py-1 rounded-full cozy-accent-soft text-xs font-bold">Bill</button> <button data-action="edit" data-id="${item.id}" class="px-2 py-1 rounded-full cozy-muted text-xs">Edit</button> <button data-action="del" data-id="${item.id}" class="px-2 py-1 rounded-full badge-out text-xs">Del</button></td></tr>`;
+      }).join('');
+      $('mobileCards').innerHTML = filtered.map(item => `<div class="p-4 flex items-center justify-between gap-2"><div><div class="font-bold">${escapeHtml(item.company)} ${escapeHtml(item.model)}</div><div class="text-xs cozy-text-muted">${escapeHtml(item.category || '')} • Qty: ${item.qty}</div></div><div class="flex gap-1"><button data-action="dec" data-id="${item.id}" class="w-8 h-8 rounded-full badge-out font-bold">−</button><button data-action="inc" data-id="${item.id}" class="w-8 h-8 rounded-full badge-ok font-bold">+</button></div></div>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function computeBillTotals() {
+      const subtotal = billLines.reduce((s, l) => s + (Number(l.rate) || 0) * (Number(l.qty) || 0), 0);
+      const discVal = Math.max(0, Number($('billDiscountVal').value) || 0);
+      const discount = $('billDiscountType').value === 'pct' ? Math.min(subtotal, (subtotal * discVal) / 100) : Math.min(subtotal, discVal);
+      const gstAmt = (Math.max(0, subtotal - discount) * (Number($('billGstRate').value) || 0)) / 100;
+      const raw = subtotal - discount + gstAmt;
+      return { subtotal, discount, gstAmt, grandTotal: $('billRoundOff').checked ? Math.round(raw) : raw };
+    }
+
+    function renderBillingPage() {
+      const t = computeBillTotals();
+      $('billItemSummary').textContent = `${billLines.length} lines`;
+      $('billCatalogList').innerHTML = items.map(i => `<button type="button" data-pick-id="${i.id}" class="w-full text-left px-4 py-2 flex justify-between cozy-row text-xs"><span><b>${escapeHtml(i.company)}</b> ${escapeHtml(i.model)} (Qty: ${i.qty})</span><span class="font-bold">${formatINR(getItemRate(i))}</span></button>`).join('');
+      $('billLinesContainer').innerHTML = billLines.length ? billLines.map(l => `<div class="p-2.5 rounded-2xl cozy-muted border flex justify-between items-center text-xs"><span>${escapeHtml(l.name)} × ${l.qty}</span><div class="flex gap-1"><button data-line-dec="${l.lineId}" class="px-2 rounded-full badge-out font-bold">−</button><button data-line-inc="${l.lineId}" class="px-2 rounded-full badge-ok font-bold">+</button><button data-line-rem="${l.lineId}" class="px-2">✕</button></div></div>`).join('') : '<div class="text-xs cozy-text-muted text-center py-6">Tap items on the left.</div>';
+      $('billSubtotal').textContent = formatINR(t.subtotal); $('billDiscountAmt').textContent = `−${formatINR(t.discount)}`; $('billGstAmt').textContent = `+${formatINR(t.gstAmt)}`; $('billGrandTotal').textContent = formatINR(t.grandTotal);
+      $('pastBillsList').innerHTML = pastBills.map(b => `<div class="p-3 rounded-2xl cozy-muted border flex justify-between items-center text-xs"><span><b>#${escapeHtml(b.billNumber)}</b> ${escapeHtml(b.customerName || 'Walk-in')}</span><button data-view-bill="${b.id}" class="px-3 py-1 rounded-full cozy-card border font-bold">${formatINR(b.grandTotal)}</button></div>`).join('');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.theme-swatch').forEach(b => b.addEventListener('click', () => { document.body.dataset.theme = b.dataset.themeBtn; localStorage.setItem(STORAGE_KEY_THEME, b.dataset.themeBtn); }));
+      $('openBillPageBtn').addEventListener('click', () => { $('inventoryView').classList.add('hidden'); $('billingPage').classList.remove('hidden'); $('billMetaLine').textContent = `Bill #ES-${billSeq}`; renderBillingPage(); });
+      $('backToStockBtn').addEventListener('click', () => { $('billingPage').classList.add('hidden'); $('inventoryView').classList.remove('hidden'); renderAll(); });
+      const onAct = (e) => {
+        const b = e.target.closest('button[data-action]'); if (!b) return;
+        const item = items.find(x => x.id === b.dataset.id); if (!item) return;
+        if (b.dataset.action === 'inc') { item.qty += 1; item.updatedAt = Date.now(); saveState(); renderAll(item.id); }
+        else if (b.dataset.action === 'dec') { item.qty = Math.max(0, item.qty - 1); item.updatedAt = Date.now(); saveState(); renderAll(item.id); }
+        else if (b.dataset.action === 'bulk') { bulkTargetId = item.id; $('bulkItemLabel').textContent = item.model; $('bulkExactInput').value = item.qty; $('bulkModal').classList.remove('hidden'); }
+        else if (b.dataset.action === 'bill') { billLines.push({ lineId: makeId(), itemId: item.id, name: `${item.company} ${item.model}`, rate: getItemRate(item), qty: 1 }); $('openBillPageBtn').click(); }
+        else if (b.dataset.action === 'edit') { $('editItemId').value = item.id; $('inputCategory').value = item.category || ''; $('inputCompany').value = item.company; $('inputModel').value = item.model; $('inputColour').value = item.colour || ''; $('inputSize').value = item.size || ''; $('inputPrice').value = getItemRate(item); $('inputQty').value = item.qty; $('inputMin').value = item.minAlert ?? 3; $('itemModal').classList.remove('hidden'); }
+        else if (b.dataset.action === 'del') { items = items.filter(x => x.id !== item.id); saveState(); renderAll(); }
+      };
+      $('tableBody').addEventListener('click', onAct); $('mobileCards').addEventListener('click', onAct);
+      $('openAddModalBtn').addEventListener('click', () => { $('editItemId').value = ''; $('itemForm').reset(); $('itemModal').classList.remove('hidden'); });
+      $('closeItemModalBtn').addEventListener('click', () => $('itemModal').classList.add('hidden'));
+      $('cancelItemModalBtn').addEventListener('click', () => $('itemModal').classList.add('hidden'));
+      $('itemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const payload = { category: $('inputCategory').value.trim() || 'Other', company: $('inputCompany').value.trim(), model: $('inputModel').value.trim(), colour: $('inputColour').value.trim(), size: $('inputSize').value.trim(), price: Number($('inputPrice').value) || 0, qty: Number($('inputQty').value) || 0, minAlert: Number($('inputMin').value) || 3, updatedAt: Date.now() };
+        const id = $('editItemId').value;
+        if (id) Object.assign(items.find(x => x.id === id) || {}, payload);
+        else items.unshift({ id: makeId(), ...payload });
+        saveState(); $('itemModal').classList.add('hidden'); renderAll(); showToast('Saved');
+      });
+      $('closeBulkBtn').addEventListener('click', () => $('bulkModal').classList.add('hidden'));
+      document.querySelectorAll('.bulk-delta').forEach(b => b.addEventListener('click', () => { const it = items.find(x => x.id === bulkTargetId); if (!it) return; it.qty = Math.max(0, it.qty + Number(b.dataset.delta)); $('bulkExactInput').value = it.qty; saveState(); renderAll(it.id); }));
+      $('bulkExactSaveBtn').addEventListener('click', () => { const it = items.find(x => x.id === bulkTargetId); if (!it) return; it.qty = Math.max(0, Number($('bulkExactInput').value) || 0); saveState(); $('bulkModal').classList.add('hidden'); renderAll(it.id); });
+      $('openSamplesBtn').addEventListener('click', () => $('samplesModal').classList.remove('hidden'));
+      $('closeSamplesBtn').addEventListener('click', () => $('samplesModal').classList.add('hidden'));
+      document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { items = (SAMPLE_PRESETS[b.dataset.preset] || SAMPLE_PRESETS.mixed).map(s => ({ ...s, id: makeId(), updatedAt: Date.now() })); saveState(); $('samplesModal').classList.add('hidden'); renderAll(); }));
+      $('openBackupBtn').addEventListener('click', () => { $('snapshotList').innerHTML = loadJSON(STORAGE_KEY_BACKUPS, []).map(s => `<div class="p-2 rounded cozy-muted">${escapeHtml(s.reason)} (${s.itemCount})</div>`).join(''); $('backupModal').classList.remove('hidden'); });
+      $('closeBackupBtn').addEventListener('click', () => $('backupModal').classList.add('hidden'));
+      $('takeSnapshotNowBtn').addEventListener('click', () => { const b = loadJSON(STORAGE_KEY_BACKUPS, []); b.unshift({ reason: 'Manual', itemCount: items.length, items }); localStorage.setItem(STORAGE_KEY_BACKUPS, JSON.stringify(b.slice(0, 10))); showToast('Snapshot saved'); });
+      $('exportJsonBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ items, pastBills, billSeq }, null, 2)], { type: 'application/json' })); a.download = 'ElectroStock_Backup.json'; a.click(); });
+      $('openLiveSyncBtn').addEventListener('click', () => { updateLiveSyncModalUI(); $('liveSyncModal').classList.remove('hidden'); });
+      $('closeLiveSyncBtn').addEventListener('click', () => $('liveSyncModal').classList.add('hidden'));
+      $('cancelLiveSyncBtn').addEventListener('click', () => $('liveSyncModal').classList.add('hidden'));
+      $('fillSampleCloudBtn').addEventListener('click', () => { $('liveFirebaseConfigInput').value = JSON.stringify({ apiKey: 'YOUR_API_KEY', authDomain: 'YOUR_PROJECT.firebaseapp.com', projectId: 'YOUR_PROJECT_ID', appId: 'YOUR_APP_ID' }, null, 2); });
+      $('saveLiveSyncBtn').addEventListener('click', async () => {
+        const raw = $('liveFirebaseConfigInput').value.trim();
+        if (raw) { const cfg = parseFlexibleConfig(raw); if (!cfg?.apiKey || !cfg?.projectId) return showToast('Need apiKey & projectId'); localStorage.setItem(STORAGE_KEY_CLOUD_CFG, JSON.stringify(cfg)); }
+        else localStorage.removeItem(STORAGE_KEY_CLOUD_CFG);
+        localStorage.setItem(STORAGE_KEY_ROOM_ID, $('liveRoomInput').value.trim() || DEFAULT_ROOM_ID);
+        cloudPermissionBlocked = false; $('liveSyncModal').classList.add('hidden'); initRealtimeRoomBridge(); await initCloudSync(); showToast('Live sync updated');
+      });
+      $('forceSyncNowBtn').addEventListener('click', async () => { lastSyncedSignature = ''; publishBridgeSnapshot(); await syncToCloud(); showToast('Synced'); });
+      $('openActivityBtn').addEventListener('click', () => $('activityDrawer').classList.remove('translate-x-full'));
+      $('closeActivityBtn').addEventListener('click', () => $('activityDrawer').classList.add('translate-x-full'));
+      $('billCatalogList').addEventListener('click', (e) => { const btn = e.target.closest('button[data-pick-id]'); if (!btn) return; const it = items.find(x => x.id === btn.dataset.pickId); if (!it) return; const ex = billLines.find(l => l.itemId === it.id); if (ex) ex.qty += 1; else billLines.push({ lineId: makeId(), itemId: it.id, name: `${it.company} ${it.model}`, rate: getItemRate(it), qty: 1 }); renderBillingPage(); });
+      $('completeBillBtn').addEventListener('click', () => {
+        if (!billLines.length) return;
+        const t = computeBillTotals();
+        billLines.forEach(l => { const it = items.find(x => x.id === l.itemId); if (it) it.qty = Math.max(0, it.qty - l.qty); });
+        pastBills.unshift({ id: makeId(), billNumber: `ES-${billSeq++}`, customerName: $('billCustomerName').value.trim(), lines: [...billLines], grandTotal: t.grandTotal });
+        billLines = []; saveState(); renderBillingPage(); renderAll(); showToast('Bill completed');
+      });
+      $('closeBillScreenshotBtn').addEventListener('click', () => $('billScreenshotModal').classList.add('hidden'));
+      $('printBtn').addEventListener('click', () => window.print());
+      $('searchInput').addEventListener('input', () => renderAll());
+      $('categoryFilter').addEventListener('change', () => renderAll());
+      $('companyFilter').addEventListener('change', () => renderAll());
+      document.querySelectorAll('.status-pill').forEach(p => p.addEventListener('click', () => { statusFilter = p.dataset.status; renderAll(); }));
+    }
+
+    (function init() {
+      document.body.dataset.theme = localStorage.getItem(STORAGE_KEY_THEME) || 'cream';
+      items = loadJSON(STORAGE_KEY_ITEMS, SAMPLE_PRESETS.mixed.map(s => ({ ...s, id: makeId(), updatedAt: Date.now() })));
+      logs = loadJSON(STORAGE_KEY_LOGS, []); pastBills = loadJSON(STORAGE_KEY_BILLS, []);
+      customCategories = loadJSON(STORAGE_KEY_CUSTOM_CATS, []); deletedCategories = loadJSON(STORAGE_KEY_DELETED_CATS, []);
+      try { if (typeof BroadcastChannel !== 'undefined') { syncChannel = new BroadcastChannel('electrostock_live_sync_v1'); syncChannel.onmessage = (e) => { if (e.data?.sender && e.data.sender !== clientInstanceId) applyIncomingSnapshotPayload(e.data, false); }; } } catch {}
+      bindEvents(); renderAll(); renderActivityLog(); initRealtimeRoomBridge();
+      if (window.__ElectroCloud) initCloudSync(); else window.addEventListener('electro-cloud-ready', initCloudSync, { once: true });
+    })();
+  </script>
+</body>
+</html>

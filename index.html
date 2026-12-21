@@ -444,6 +444,7 @@
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
               <button id="confirmDeleteMoveOtherBtn" type="button" class="px-3 py-1.5 rounded-full cozy-accent-soft border cozy-border text-[11px] font-bold hover:opacity-85 transition">Move items to Other</button>
               <button id="confirmDeleteWithItemsBtn" type="button" class="px-3 py-1.5 rounded-full badge-out text-[11px] font-bold hover:opacity-85 transition">Delete items too</button>
+              <button id="confirmDeleteEmptyBtn" type="button" class="px-3 py-1.5 rounded-full badge-out text-[11px] font-bold hover:opacity-85 transition">Confirm Delete</button>
               <button id="cancelDeleteCategoryBtn" type="button" class="px-3 py-1.5 rounded-full cozy-card border text-[11px] font-semibold hover:opacity-85 transition">Cancel</button>
             </div>
           </div>
@@ -3250,8 +3251,12 @@ service cloud.firestore {
           return;
         }
         const targetKey = normalizeCategoryKey(targetCat);
-        if (deleteItemsToo === false && targetKey === 'other') {
-          showToast('"Other" is the fallback category');
+        const matchingItems = items.filter(i => normalizeCategoryKey(i.category || inferCategory(i)) === targetKey);
+        const hasItems = matchingItems.length > 0;
+        const isOtherFallback = targetKey === 'other';
+
+        if (hasItems && isOtherFallback && !deleteItemsToo) {
+          showToast('"Other" is the fallback category — choose "Delete items too" or move items first');
           return;
         }
 
@@ -3263,7 +3268,7 @@ service cloud.firestore {
         saveBackupSnapshot(`Before deleting category "${targetCat}"`);
 
         let affectedCount = 0;
-        if (deleteItemsToo) {
+        if (deleteItemsToo || !hasItems) {
           items = items.filter(item => {
             const currentCat = item.category || inferCategory(item);
             if (normalizeCategoryKey(currentCat) === targetKey) {
@@ -3297,8 +3302,8 @@ service cloud.firestore {
 
         saveState();
         addLog(
-          deleteItemsToo
-            ? `Deleted category "${targetCat}" & ${affectedCount} item${affectedCount === 1 ? '' : 's'}`
+          deleteItemsToo || !hasItems
+            ? `Deleted category "${targetCat}"${affectedCount > 0 ? ` & ${affectedCount} item${affectedCount === 1 ? '' : 's'}` : ''}`
             : `Deleted category "${targetCat}" (moved ${affectedCount} item${affectedCount === 1 ? '' : 's'} to Other)`,
           {
             type: 'rename_category',
@@ -3312,7 +3317,11 @@ service cloud.firestore {
         $('deleteCategoryConfirmRow')?.classList.add('hidden');
         $('editCategoryInlineRow')?.classList.add('hidden');
         renderAll();
-        showToast(deleteItemsToo ? `Deleted "${targetCat}" and its items` : `Deleted "${targetCat}" (items moved to Other)`);
+        showToast(
+          deleteItemsToo || !hasItems
+            ? `Deleted "${targetCat}"`
+            : `Deleted "${targetCat}" (items moved to Other)`
+        );
       };
 
       $('openRenameCategoryInlineBtn').addEventListener('click', () => {
@@ -3332,17 +3341,24 @@ service cloud.firestore {
       $('confirmRenameCategoryBtn').addEventListener('click', handleRenameCategory);
       $('deleteCategoryBtn')?.addEventListener('click', () => {
         const targetCat = ($('renameCategorySourceSelect')?.value || '').trim();
-        if (!targetCat) return;
+        if (!targetCat) {
+          showToast('Select a category to delete');
+          return;
+        }
         const targetKey = normalizeCategoryKey(targetCat);
         const count = items.filter(i => normalizeCategoryKey(i.category || inferCategory(i)) === targetKey).length;
+        const isOther = targetKey === 'other';
         $('deleteCategoryInfoText').textContent = count > 0
           ? `Delete "${targetCat}" (${count} item${count === 1 ? '' : 's'})?`
           : `Delete empty category "${targetCat}"?`;
-        $('confirmDeleteMoveOtherBtn')?.classList.toggle('hidden', count === 0 || targetKey === 'other');
+        $('confirmDeleteMoveOtherBtn')?.classList.toggle('hidden', count === 0 || isOther);
+        $('confirmDeleteWithItemsBtn')?.classList.toggle('hidden', count === 0);
+        $('confirmDeleteEmptyBtn')?.classList.toggle('hidden', count > 0);
         $('deleteCategoryConfirmRow')?.classList.remove('hidden');
       });
       $('confirmDeleteMoveOtherBtn')?.addEventListener('click', () => handleDeleteCategory(false));
       $('confirmDeleteWithItemsBtn')?.addEventListener('click', () => handleDeleteCategory(true));
+      $('confirmDeleteEmptyBtn')?.addEventListener('click', () => handleDeleteCategory(true));
       $('cancelDeleteCategoryBtn')?.addEventListener('click', () => {
         $('deleteCategoryConfirmRow')?.classList.add('hidden');
       });

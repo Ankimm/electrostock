@@ -1195,6 +1195,9 @@ service cloud.firestore {
     let remoteLockTimer = null;
     let lastSyncedSignature = '';
     let syncChannel = null;
+    let mqttClient = null;
+    let mqttConnected = false;
+    let lastMqttPublishAt = 0;
     const clientInstanceId = 'client_' + Math.random().toString(36).slice(2, 10);
     let cloudApp = null;
     let cloudDb = null;
@@ -1387,7 +1390,118 @@ service cloud.firestore {
       } catch {}
 
       if (typeof publishBridgeSnapshot === 'function') publishBridgeSnapshot();
+      publishRoomRelaySnapshot();
       scheduleCloudSync(0);
+    }
+
+    function buildFullSyncPayload() {
+      return {
+        sender: clientInstanceId,
+        roomId: activeRoomId,
+        sentAt: Date.now(),
+        items,
+        logs: logs.slice(0, 30),
+        pastBills: pastBills.slice(0, 100),
+        customCategories,
+        deletedCategories,
+        billSeq
+      };
+    }
+
+    function getRelayTopic(roomId) {
+      const clean = String(roomId || DEFAULT_ROOM_ID).trim().replace(/[^a-zA-Z0-9_-]/g, '_') || DEFAULT_ROOM_ID;
+      return `electrostock/v1/room/${clean}/snapshot`;
+    }
+
+    function publishRoomRelaySnapshot(force = false) {
+      if (isRemoteUpdate) return;
+      if (!mqttClient || !mqttConnected || typeof mqttClient.publish !== 'function') return;
+      const now = Date.now();
+      if (!force && now - lastMqttPublishAt < 120) return;
+      lastMqttPublishAt = now;
+      try {
+        const payload = JSON.stringify(buildFullSyncPayload());
+        if (payload.length > 240000) return;
+        mqttClient.publish(getRelayTopic(activeRoomId), payload, { qos: 0, retain: true });
+      } catch (err) {
+        console.warn('Relay publish skipped:', err?.message || err);
+      }
+    }
+
+    function connectRoomRelay() {
+      const room = getActiveRoomId();
+      activeRoomId = room;
+      if (typeof window.mqtt === 'undefined' || !window.mqtt || typeof window.mqtt.connect !== 'function') {
+        bridgeConnected = false;
+        refreshLiveBadgeStatus();
+        return;
+      }
+
+      try {
+        if (mqttClient) {
+          try { mqttClient.end(true); } catch {}
+          mqttClient = null;
+        }
+        mqttConnected = false;
+
+        const brokerUrl = 'wss://broker.hivemq.com:8884/mqtt';
+        const clientId = `es_${room.slice(0, 20)}_${Math.random().toString(36).slice(2, 8)}`;
+        const client = window.mqtt.connect(brokerUrl, {
+          clientId,
+          clean: true,
+          reconnectPeriod: 3000,
+          connectTimeout: 8000,
+          keepalive: 45
+        });
+        mqttClient = client;
+
+        client.on('connect', () => {
+          mqttConnected = true;
+          bridgeConnected = true;
+          const topic = getRelayTopic(room);
+          client.subscribe(topic, { qos: 0 }, (err) => {
+            if (!err) {
+              publishRoomRelaySnapshot(true);
+            }
+          });
+          refreshLiveBadgeStatus();
+          updateLiveSyncModalUI();
+        });
+
+        client.on('message', (topic, messageBuffer) => {
+          if (topic !== getRelayTopic(getActiveRoomId())) return;
+          try {
+            const raw = messageBuffer ? messageBuffer.toString() : '';
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || parsed.sender === clientInstanceId) return;
+            applyIncomingSnapshotPayload(parsed, true);
+            refreshLiveBadgeStatus();
+            updateLiveSyncModalUI();
+          } catch (msgErr) {
+            console.warn('Relay message parse error:', msgErr?.message || msgErr);
+          }
+        });
+
+        client.on('reconnect', () => {
+          mqttConnected = false;
+          refreshLiveBadgeStatus();
+        });
+
+        client.on('close', () => {
+          mqttConnected = false;
+          bridgeConnected = false;
+          refreshLiveBadgeStatus();
+        });
+
+        client.on('error', (err) => {
+          mqttConnected = false;
+          console.warn('Room relay connection notice:', err?.message || err);
+          refreshLiveBadgeStatus();
+        });
+      } catch (err) {
+        console.warn('Room relay init failed:', err?.message || err);
+      }
     }
 
     function applyIncomingSnapshotPayload(payload = {}, fromCloud = false) {
@@ -1517,12 +1631,14 @@ service cloud.firestore {
     }
 
     function refreshLiveBadgeStatus() {
-      if (cloudPermissionBlocked) {
-        setSyncStatus('Local + Room Live', 'bg-emerald-500');
-      } else if (cloudReady) {
+      if (cloudReady && cloudUser) {
         setSyncStatus(`Live • ${activeRoomId}`, 'bg-emerald-500');
+      } else if (mqttConnected) {
+        setSyncStatus(`Room Live • ${activeRoomId}`, 'bg-emerald-500');
+      } else if (cloudPermissionBlocked) {
+        setSyncStatus(`Room Live • ${activeRoomId}`, 'bg-emerald-500');
       } else {
-        setSyncStatus('Syncing Live', 'bg-emerald-500');
+        setSyncStatus(`Syncing • ${activeRoomId}`, 'bg-emerald-500');
       }
     }
 
@@ -1579,11 +1695,13 @@ service cloud.firestore {
       }
       if (detailEl) {
         if (cloudReady && cloudUser) {
-          detailEl.textContent = `Connected to Firestore room "${activeRoomId}".`;
+          detailEl.textContent = `Connected to Firestore room "${activeRoomId}" (${mqttConnected ? 'Room Relay active' : 'Firestore active'}).`;
+        } else if (mqttConnected) {
+          detailEl.textContent = `Connected to Room Relay "${getActiveRoomId()}" — two devices with the same Room ID will sync live.`;
         } else if (cloudPermissionBlocked) {
-          detailEl.textContent = `Firestore rules restricted; active on Local + Room "${getActiveRoomId()}".`;
+          detailEl.textContent = `Firestore rules restricted; room "${getActiveRoomId()}" ready via Room Relay.`;
         } else {
-          detailEl.textContent = `Active on Local + Tab Live in room "${getActiveRoomId()}".`;
+          detailEl.textContent = `Connecting room "${getActiveRoomId()}"... make sure both devices enter the exact same Room ID.`;
         }
       }
     }
@@ -1594,7 +1712,7 @@ service cloud.firestore {
 
     function initRealtimeRoomBridge() {
       activeRoomId = getActiveRoomId();
-      bridgeConnected = true;
+      connectRoomRelay();
       refreshLiveBadgeStatus();
       updateLiveSyncModalUI();
     }
@@ -3496,6 +3614,7 @@ service cloud.firestore {
         }
         lastSyncedSignature = '';
         publishBridgeSnapshot();
+        publishRoomRelaySnapshot(true);
         cloudWriteQueue = cloudWriteQueue.then(() => syncToCloud()).catch(() => {});
         await cloudWriteQueue;
         showToast('Synced across room & devices');

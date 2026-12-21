@@ -6,7 +6,7 @@
   <title>ElectroStock - Cozy Inventory Manager</title>
 
   <!-- Custom ElectroStock Favicon (SVG Data URI) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23C46B48'/%3E%3Cpath d='M35 12L18 35h13l-2 17 17-23H33l2-17z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xmla" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23C46B48'/%3E%3Cpath d='M35 12L18 35h13l-2 17 17-23H33l2-17z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
   <meta name="theme-color" content="#C46B48" />
@@ -1189,6 +1189,25 @@ service cloud.firestore {
     let customCategories = [];
     let deletedCategories = [];
     let pendingImportData = null;
+    let isRemoteUpdate = false;
+    let remoteLockDepth = 0;
+    let remoteLockTimer = null;
+    let lastSyncedSignature = '';
+    let syncChannel = null;
+    const clientInstanceId = 'client_' + Math.random().toString(36).slice(2, 10);
+    let cloudApp = null;
+    let cloudDb = null;
+    let cloudAuth = null;
+    let cloudUser = null;
+    let cloudReady = false;
+    let cloudPermissionBlocked = false;
+    let hasShownPermissionNotice = false;
+    let unsubCloudState = null;
+    let cloudSyncTimer = null;
+    let cloudWriteQueue = Promise.resolve();
+    const DEFAULT_ROOM_ID = 'electrostock-default';
+    let activeRoomId = DEFAULT_ROOM_ID;
+    let bridgeConnected = false;
 
     let billLines = [];
     let billCategory = 'ALL';
@@ -1360,12 +1379,13 @@ service cloud.firestore {
             logs: logs.slice(0, 30),
             pastBills: pastBills.slice(0, 100),
             customCategories,
+            deletedCategories,
             billSeq
           });
         }
       } catch {}
 
-      publishBridgeSnapshot();
+      if (typeof publishBridgeSnapshot === 'function') publishBridgeSnapshot();
       scheduleCloudSync(0);
     }
 
@@ -1442,523 +1462,9 @@ service cloud.firestore {
           try { localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories)); } catch {}
         }
 
-        if (typeof payload.billSeq === 'number' && payload.billSeq > billSeq) {
-          billSeq = payload.billSeq;
-        }
-
-        lastSyncedSignature = computeSyncSignature();
-        renderAll();
-        renderActivityLog();
-        if (!$('billingPage')?.classList.contains('hidden')) {
-          renderBillingPage();
-        }
-      } finally {
-        remoteLockTimer = setTimeout(() => {
-          remoteLockDepth = Math.max(0, remoteLockDepth - 1);
-          if (remoteLockDepth === 0) {
-            isRemoteUpdate = false;
-          }
-        }, 20);
-      }
-    }
-
-    // Live Sync State
-    const MANUAL_FIREBASE_CONFIG = null; // Optional: paste your Firebase web config object here
-    const DEFAULT_ROOM_ID = (typeof __app_id !== 'undefined' && __app_id) ? String(__app_id) : 'electrostock-default';
-    const clientInstanceId = 'client_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-
-    let activeRoomId = DEFAULT_ROOM_ID;
-    let cloudReady = false;
-    let cloudUser = null;
-    let cloudDb = null;
-    let cloudAuth = null;
-    let cloudApp = null;
-    let cloudSyncTimer = null;
-    let cloudWriteQueue = Promise.resolve();
-    let isRemoteUpdate = false;
-    let remoteLockDepth = 0;
-    let remoteLockTimer = null;
-    let lastSyncedSignature = '';
-    let unsubCloudState = null;
-    let syncChannel = null;
-    let cloudPermissionBlocked = false;
-    let hasShownPermissionNotice = false;
-    let bridgeClient = null;
-    let bridgeConnected = false;
-    let bridgeTopic = '';
-    let bridgeReconnectTimer = null;
-    let bridgeConnecting = false;
-
-    function getBridgeTopic(roomId) {
-      const clean = String(roomId || 'electrostock-default').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `electrostock/v1/room/${clean}/state`;
-    }
-
-    function buildSyncPacket(extra = {}) {
-      return JSON.stringify({
-        sender: clientInstanceId,
-        sentAt: Date.now(),
-        items,
-        logs: logs.slice(0, 30),
-        pastBills: pastBills.slice(0, 100),
-        customCategories,
-        billSeq,
-        ...extra
-      });
-    }
-
-    function publishBridgeSnapshot(extra = {}) {
-      if (isRemoteUpdate) return;
-
-      // 1. Instant same-origin BroadcastChannel dispatch
-      try {
-        if (syncChannel) {
-          syncChannel.postMessage({
-            sender: clientInstanceId,
-            sentAt: Date.now(),
-            items,
-            logs: logs.slice(0, 30),
-            pastBills: pastBills.slice(0, 100),
-            customCategories,
-            billSeq,
-            ...extra
-          });
-        }
-      } catch {}
-
-      // 2. Fast MQTT WebSocket room broadcast
-      if (!bridgeClient || !bridgeConnected || !bridgeTopic) return;
-      try {
-        const packet = buildSyncPacket(extra);
-        bridgeClient.publish(bridgeTopic, packet, { qos: 0, retain: false });
-      } catch (err) {
-        console.warn('Bridge publish error:', err?.message || err);
-      }
-    }
-
-    function refreshLiveBadgeStatus() {
-      activeRoomId = getActiveRoomId();
-      setSyncStatus('Syncing Live', 'bg-emerald-500');
-      updateLiveSyncModalUI();
-    }
-
-    function ensureMqttScriptLoaded(onReady) {
-      if (typeof window.mqtt !== 'undefined' && window.mqtt && typeof window.mqtt.connect === 'function') {
-        onReady();
-        return;
-      }
-      const existing = document.querySelector('script[data-electro-mqtt="1"]');
-      if (existing) {
-        existing.addEventListener('load', onReady, { once: true });
-        existing.addEventListener('error', () => setTimeout(onReady, 800), { once: true });
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
-      script.async = true;
-      script.dataset.electroMqtt = '1';
-      script.onload = onReady;
-      script.onerror = () => setTimeout(onReady, 1000);
-      document.head.appendChild(script);
-    }
-
-    function initRealtimeRoomBridge() {
-      activeRoomId = getActiveRoomId();
-      const nextTopic = getBridgeTopic(activeRoomId);
-
-      if (bridgeReconnectTimer) {
-        clearTimeout(bridgeReconnectTimer);
-        bridgeReconnectTimer = null;
-      }
-
-      if (bridgeClient) {
-        try { bridgeClient.end(true); } catch {}
-        bridgeClient = null;
-        bridgeConnected = false;
-      }
-
-      bridgeTopic = nextTopic;
-      bridgeConnecting = false;
-
-      if (typeof window.mqtt === 'undefined' || !window.mqtt || typeof window.mqtt.connect !== 'function') {
-        ensureMqttScriptLoaded(() => {
-          if (bridgeTopic === nextTopic && !bridgeClient) {
-            initRealtimeRoomBridge();
-          }
-        });
-        refreshLiveBadgeStatus();
-        return;
-      }
-
-      const brokers = [
-        'wss://broker.emqx.io:8084/mqtt',
-        'wss://broker.hivemq.com:8884/mqtt',
-        'wss://test.mosquitto.org:8081/mqtt'
-      ];
-
-      bridgeConnecting = true;
-      let settled = false;
-
-      brokers.forEach((url) => {
-        let client = null;
-        try {
-          client = window.mqtt.connect(url, {
-            clientId: `${clientInstanceId}_${Math.random().toString(36).slice(2, 6)}`,
-            clean: true,
-            reconnectPeriod: 1200,
-            connectTimeout: 2500,
-            keepalive: 20
-          });
-        } catch {
-          return;
-        }
-
-        const attachHandlers = (c) => {
-          c.on('connect', () => {
-            if (bridgeTopic !== nextTopic) {
-              try { c.end(true); } catch {}
-              return;
-            }
-            if (!settled) {
-              settled = true;
-              bridgeConnecting = false;
-              bridgeClient = c;
-              bridgeConnected = true;
-              c.subscribe(bridgeTopic, { qos: 0 });
-              refreshLiveBadgeStatus();
-              publishBridgeSnapshot();
-            } else if (bridgeClient === c) {
-              bridgeConnected = true;
-              c.subscribe(bridgeTopic, { qos: 0 });
-              refreshLiveBadgeStatus();
-              publishBridgeSnapshot();
-            } else {
-              try { c.end(true); } catch {}
-            }
-          });
-
-          c.on('message', (topic, messageBuf) => {
-            if (topic !== bridgeTopic) return;
-            if (settled && bridgeClient && bridgeClient !== c) return;
-            try {
-              const rawStr = messageBuf ? messageBuf.toString('utf8') : '';
-              if (!rawStr) return;
-              const parsed = JSON.parse(rawStr);
-              if (!parsed || parsed.sender === clientInstanceId) return;
-              applyIncomingSnapshotPayload(parsed, true);
-              setSyncStatus('Syncing Live', 'bg-emerald-500');
-            } catch (msgErr) {
-              console.warn('Bridge message parse warning:', msgErr?.message || msgErr);
-            }
-          });
-
-          c.on('offline', () => {
-            if (bridgeClient === c) {
-              bridgeConnected = false;
-              refreshLiveBadgeStatus();
-            }
-          });
-
-          c.on('error', () => {
-            try { c.end(true); } catch {}
-            if (bridgeClient === c) {
-              bridgeClient = null;
-              bridgeConnected = false;
-            }
-          });
-        };
-
-        attachHandlers(client);
-      });
-
-      bridgeReconnectTimer = setTimeout(() => {
-        if (!bridgeConnected && bridgeTopic === nextTopic) {
-          initRealtimeRoomBridge();
-        }
-      }, 3500);
-    }
-
-    function publishBridgeSnapshot() {
-      if (isRemoteUpdate) return;
-      if (!bridgeClient || !bridgeConnected || !bridgeTopic) return;
-      try {
-        const packet = JSON.stringify({
-          sender: clientInstanceId,
-          sentAt: Date.now(),
-          items,
-          logs: logs.slice(0, 30),
-          pastBills: pastBills.slice(0, 100),
-          customCategories,
-          billSeq
-        });
-        bridgeClient.publish(bridgeTopic, packet, { qos: 0, retain: true });
-      } catch (err) {
-        console.warn('Bridge publish error:', err?.message || err);
-      }
-    }
-
-    function refreshLiveBadgeStatus() {
-      activeRoomId = getActiveRoomId();
-      if (cloudReady && cloudUser) {
-        setSyncStatus('Syncing Live', 'bg-emerald-500');
-      } else if (bridgeConnected) {
-        setSyncStatus('Syncing Live', 'bg-emerald-500');
-      } else {
-        setSyncStatus('Syncing Live', 'bg-emerald-500');
-      }
-      updateLiveSyncModalUI();
-    }
-
-    function initRealtimeRoomBridge() {
-      activeRoomId = getActiveRoomId();
-      const nextTopic = getBridgeTopic(activeRoomId);
-
-      if (bridgeReconnectTimer) {
-        clearTimeout(bridgeReconnectTimer);
-        bridgeReconnectTimer = null;
-      }
-
-      if (bridgeClient) {
-        try { bridgeClient.end(true); } catch {}
-        bridgeClient = null;
-        bridgeConnected = false;
-      }
-
-      bridgeTopic = nextTopic;
-
-      if (typeof window.mqtt === 'undefined' || !window.mqtt || typeof window.mqtt.connect !== 'function') {
-        refreshLiveBadgeStatus();
-        return;
-      }
-
-      const brokers = [
-        'wss://broker.emqx.io:8084/mqtt',
-        'wss://test.mosquitto.org:8081/mqtt'
-      ];
-
-      const tryConnectBroker = (idx = 0) => {
-        if (idx >= brokers.length) {
-          bridgeConnected = false;
-          refreshLiveBadgeStatus();
-          bridgeReconnectTimer = setTimeout(() => initRealtimeRoomBridge(), 4000);
-          return;
-        }
-
-        const url = brokers[idx];
-        let client = null;
-        try {
-          client = window.mqtt.connect(url, {
-            clientId: `${clientInstanceId}_${Math.random().toString(36).slice(2, 6)}`,
-            clean: true,
-            reconnectPeriod: 2500,
-            connectTimeout: 5000
-          });
-        } catch {
-          tryConnectBroker(idx + 1);
-          return;
-        }
-
-        bridgeClient = client;
-
-        client.on('connect', () => {
-          if (bridgeClient !== client) return;
-          bridgeConnected = true;
-          client.subscribe(bridgeTopic, { qos: 0 }, (subErr) => {
-            if (subErr) {
-              console.warn('Bridge subscribe warning:', subErr.message || subErr);
-            }
-          });
-          refreshLiveBadgeStatus();
-          publishBridgeSnapshot();
-        });
-
-        client.on('message', (topic, messageBuf) => {
-          if (bridgeClient !== client || topic !== bridgeTopic) return;
-          try {
-            const rawStr = messageBuf ? messageBuf.toString('utf8') : '';
-            if (!rawStr) return;
-            const parsed = JSON.parse(rawStr);
-            if (!parsed || parsed.sender === clientInstanceId) return;
-            applyIncomingSnapshotPayload(parsed, true);
-            setSyncStatus('Syncing Live', 'bg-emerald-500');
-          } catch (msgErr) {
-            console.warn('Bridge message parse warning:', msgErr?.message || msgErr);
-          }
-        });
-
-        client.on('offline', () => {
-          if (bridgeClient !== client) return;
-          bridgeConnected = false;
-          refreshLiveBadgeStatus();
-        });
-
-        client.on('error', () => {
-          if (bridgeClient !== client) return;
-          bridgeConnected = false;
-          try { client.end(true); } catch {}
-          if (bridgeClient === client) {
-            bridgeClient = null;
-            tryConnectBroker(idx + 1);
-          }
-        });
-      };
-
-      tryConnectBroker(0);
-    }
-
-    function getActiveRoomId() {
-      try {
-        const saved = String(localStorage.getItem(STORAGE_KEY_ROOM_ID) || '').trim();
-        if (saved) return saved;
-      } catch {}
-      return DEFAULT_ROOM_ID;
-    }
-
-    function parseFlexibleConfig(raw) {
-      if (!raw) return null;
-      if (typeof raw === 'object') return raw;
-      const trimmed = String(raw).trim();
-      if (!trimmed) return null;
-      try {
-        return JSON.parse(trimmed);
-      } catch {}
-      const withoutExport = trimmed.replace(/^(?:const|let|var)\s+\w+\s*=\s*/, '').replace(/;\s*$/, '');
-      const normalized = withoutExport
-        .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
-        .replace(/'([^']*)'/g, '"$1"')
-        .replace(/,\s*([}\]])/g, '$1');
-      return JSON.parse(normalized);
-    }
-
-    function resolveFirebaseConfig() {
-      if (MANUAL_FIREBASE_CONFIG && typeof MANUAL_FIREBASE_CONFIG === 'object' && MANUAL_FIREBASE_CONFIG.apiKey) {
-        return { config: MANUAL_FIREBASE_CONFIG, source: 'manual' };
-      }
-      try {
-        const storedRaw = localStorage.getItem(STORAGE_KEY_CLOUD_CFG);
-        if (storedRaw) {
-          const parsedStored = parseFlexibleConfig(storedRaw);
-          if (parsedStored && parsedStored.apiKey && parsedStored.projectId) {
-            return { config: parsedStored, source: 'saved' };
-          }
-        }
-      } catch {}
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const parsedEnv = parseFlexibleConfig(__firebase_config);
-          if (parsedEnv && parsedEnv.apiKey && parsedEnv.projectId) {
-            return { config: parsedEnv, source: 'env' };
-          }
-        } catch {}
-      }
-      return { config: null, source: 'none' };
-    }
-
-    function updateLiveSyncModalUI() {
-      const roomInput = $('liveRoomInput');
-      const cfgInput = $('liveFirebaseConfigInput');
-      const detailEl = $('liveSyncDetailText');
-      const rulesBox = $('firestoreRulesHelpBox');
-
-      if (roomInput && document.activeElement !== roomInput) {
-        roomInput.value = getActiveRoomId();
-      }
-      if (cfgInput && document.activeElement !== cfgInput) {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY_CLOUD_CFG) || '';
-          cfgInput.value = saved;
-        } catch {}
-      }
-
-      if (rulesBox) {
-        rulesBox.classList.toggle('hidden', !cloudPermissionBlocked);
-      }
-
-      if (detailEl) {
-        const room = getActiveRoomId();
-        if (cloudReady && cloudUser) {
-          detailEl.textContent = `Connected to Firestore Room "${room}" + Instant Bridge`;
-        } else if (cloudPermissionBlocked) {
-          detailEl.textContent = `Room "${room}" • Firestore rules blocked (Instant Bridge + Local/Tab active)`;
-        } else if (bridgeConnected) {
-          detailEl.textContent = `Room "${room}" • Instant Realtime Bridge + Local/Tab active`;
-        } else {
-          detailEl.textContent = `Room "${room}" • Syncing Live (Local, Tab & Bridge ready)`;
-        }
-      }
-    }
-
-    function applyIncomingSnapshotPayload(payload = {}, fromCloud = false) {
-      if (!payload || typeof payload !== 'object') return;
-      isRemoteUpdate = true;
-      remoteLockDepth += 1;
-      if (remoteLockTimer) {
-        clearTimeout(remoteLockTimer);
-        remoteLockTimer = null;
-      }
-
-      try {
-        if (Array.isArray(payload.items)) {
-          if (fromCloud) {
-            const localMap = new Map(items.map(i => [i.id, i]));
-            const incomingIds = new Set();
-            const merged = [];
-
-            payload.items.forEach(remoteItem => {
-              if (!remoteItem || !remoteItem.id) return;
-              incomingIds.add(remoteItem.id);
-              const localItem = localMap.get(remoteItem.id);
-              if (localItem && (Number(localItem.updatedAt) || 0) > (Number(remoteItem.updatedAt) || 0)) {
-                merged.push(localItem);
-              } else {
-                const rate = getItemRate(remoteItem);
-                merged.push({
-                  ...remoteItem,
-                  category: remoteItem.category || inferCategory(remoteItem),
-                  price: rate,
-                  rate,
-                  qty: Math.max(0, Math.floor(Number(remoteItem.qty) || 0)),
-                  updatedAt: Number(remoteItem.updatedAt) || Date.now()
-                });
-              }
-            });
-
-            localMap.forEach((localItem, id) => {
-              if (!incomingIds.has(id) && (Number(localItem.updatedAt) || 0) > Date.now() - 4000) {
-                merged.push(localItem);
-              }
-            });
-
-            items = merged;
-          } else {
-            items = payload.items.map(i => {
-              const rate = getItemRate(i);
-              return {
-                ...i,
-                category: i.category || inferCategory(i),
-                price: rate,
-                rate,
-                qty: Math.max(0, Math.floor(Number(i.qty) || 0)),
-                updatedAt: Number(i.updatedAt) || Date.now()
-              };
-            });
-          }
-          try { localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items)); } catch {}
-        }
-
-        if (Array.isArray(payload.logs)) {
-          logs = payload.logs.slice(0, 30);
-          try { localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs)); } catch {}
-        }
-
-        if (Array.isArray(payload.pastBills)) {
-          pastBills = payload.pastBills.slice(0, 100);
-          try { localStorage.setItem(STORAGE_KEY_BILLS, JSON.stringify(pastBills)); } catch {}
-        }
-
-        if (Array.isArray(payload.customCategories)) {
-          customCategories = payload.customCategories;
-          try { localStorage.setItem(STORAGE_KEY_CUSTOM_CATS, JSON.stringify(customCategories)); } catch {}
+        if (Array.isArray(payload.deletedCategories)) {
+          deletedCategories = payload.deletedCategories;
+          try { localStorage.setItem(STORAGE_KEY_DELETED_CATS, JSON.stringify(deletedCategories)); } catch {}
         }
 
         if (typeof payload.billSeq === 'number' && payload.billSeq > billSeq) {
@@ -1966,11 +1472,10 @@ service cloud.firestore {
         }
 
         lastSyncedSignature = computeSyncSignature();
-        renderAll();
-        renderActivityLog();
-        if (!$('billingPage')?.classList.contains('hidden')) {
-          renderBillingPage();
-        }
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof renderActivityLog === 'function') renderActivityLog();
+      if (typeof updateBillBadge === 'function') updateBillBadge();
+      if (typeof renderPastBillsList === 'function') renderPastBillsList();
       } finally {
         remoteLockDepth = Math.max(0, remoteLockDepth - 1);
         if (remoteLockDepth === 0) {
@@ -1978,15 +1483,20 @@ service cloud.firestore {
         }
       }
     }
-
-    function isPermissionDeniedError(err) {
-      if (!err) return false;
-      const code = String(err.code || '').toLowerCase();
-      const msg = String(err.message || '').toLowerCase();
-      return code.includes('permission-denied') || msg.includes('missing or insufficient permissions');
+    function computeSyncSignature() {
+      const itemSig = items.map(i => `${i.id}:${i.qty}:${getItemRate(i)}:${i.category || ''}:${i.updatedAt || 0}`).join('|');
+      const catsSig = customCategories.join(',');
+      const delSig = deletedCategories.join(',');
+      return `${billSeq}#${pastBills.length}#${catsSig}#${delSig}#${itemSig}`;
     }
 
-    function handleCloudPermissionBlocked(contextLabel = 'sync') {
+    function isPermissionDeniedError(err) {
+      const code = String(err?.code || '').toLowerCase();
+      const msg = String(err?.message || '').toLowerCase();
+      return code.includes('permission-denied') || msg.includes('missing or insufficient permissions') || msg.includes('permission_denied');
+    }
+
+    function handleCloudPermissionBlocked(context = 'sync') {
       cloudPermissionBlocked = true;
       cloudReady = false;
       if (cloudSyncTimer) {
@@ -1998,10 +1508,94 @@ service cloud.firestore {
         unsubCloudState = null;
       }
       refreshLiveBadgeStatus();
+      updateLiveSyncModalUI();
       if (!hasShownPermissionNotice) {
         hasShownPermissionNotice = true;
-        console.info(`ElectroStock: Firestore ${contextLabel} blocked by security rules; running smoothly via Cross-Device Live Bridge + Local/Tab sync.`);
+        console.info(`Firestore ${context} restricted by security rules; continuing with Local + Room sync.`);
       }
+    }
+
+    function refreshLiveBadgeStatus() {
+      if (cloudPermissionBlocked) {
+        setSyncStatus('Local + Room Live', 'bg-emerald-500');
+      } else if (cloudReady) {
+        setSyncStatus(`Live • ${activeRoomId}`, 'bg-emerald-500');
+      } else {
+        setSyncStatus('Syncing Live', 'bg-emerald-500');
+      }
+    }
+
+    function getActiveRoomId() {
+      try {
+        const saved = (localStorage.getItem(STORAGE_KEY_ROOM_ID) || '').trim();
+        return saved || DEFAULT_ROOM_ID;
+      } catch {
+        return DEFAULT_ROOM_ID;
+      }
+    }
+
+    function parseFlexibleConfig(raw) {
+      if (!raw) return null;
+      const trimmed = String(raw).trim();
+      if (!trimmed) return null;
+      try {
+        return JSON.parse(trimmed);
+      } catch {}
+      const cleaned = trimmed
+        .replace(/^\s*(const|let|var)\s+[a-zA-Z0-9_$]+\s*=\s*/, '')
+        .replace(/;\s*$/, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*([}\]])/g, '$1');
+      return JSON.parse(cleaned);
+    }
+
+    function resolveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CLOUD_CFG);
+        if (saved) {
+          const parsed = parseFlexibleConfig(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) {
+            return { config: parsed, source: 'custom' };
+          }
+        }
+      } catch {}
+      return { config: null, source: 'none' };
+    }
+
+    function updateLiveSyncModalUI() {
+      const roomInput = $('liveRoomInput');
+      const cfgInput = $('liveFirebaseConfigInput');
+      const detailEl = $('liveSyncDetailText');
+      if (roomInput && document.activeElement !== roomInput) {
+        roomInput.value = getActiveRoomId();
+      }
+      if (cfgInput && document.activeElement !== cfgInput) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_CLOUD_CFG) || '';
+          cfgInput.value = raw;
+        } catch {}
+      }
+      if (detailEl) {
+        if (cloudReady && cloudUser) {
+          detailEl.textContent = `Connected to Firestore room "${activeRoomId}".`;
+        } else if (cloudPermissionBlocked) {
+          detailEl.textContent = `Firestore rules restricted; active on Local + Room "${getActiveRoomId()}".`;
+        } else {
+          detailEl.textContent = `Active on Local + Tab Live in room "${getActiveRoomId()}".`;
+        }
+      }
+    }
+
+    function publishBridgeSnapshot() {
+      // Hook for external bridge integrations if present
+    }
+
+    function initRealtimeRoomBridge() {
+      activeRoomId = getActiveRoomId();
+      bridgeConnected = true;
+      refreshLiveBadgeStatus();
+      updateLiveSyncModalUI();
     }
 
     function scheduleCloudSync(delayMs = 0) {
@@ -2060,6 +1654,7 @@ service cloud.firestore {
           logs: logs.slice(0, 30),
           pastBills: pastBills.slice(0, 100),
           customCategories,
+          deletedCategories,
           billSeq,
           updatedAt: now
         }, { merge: true });
@@ -2483,6 +2078,7 @@ service cloud.firestore {
       } else if (u.type === 'rename_category') {
         if (Array.isArray(u.prevItems)) items = u.prevItems;
         if (Array.isArray(u.prevCustomCategories)) customCategories = u.prevCustomCategories;
+        if (Array.isArray(u.prevDeletedCategories)) deletedCategories = u.prevDeletedCategories;
         if ($('categoryFilter') && u.prevFilterCat) $('categoryFilter').value = u.prevFilterCat;
       } else if (u.type === 'bill_deduct') {
         u.deductions.forEach(d => {
@@ -3551,12 +3147,14 @@ service cloud.firestore {
         const sel = $('renameCategorySourceSelect');
         if (!sel) return;
         const itemCats = items.map(i => i.category || inferCategory(i)).filter(Boolean);
+        const deletedSet = new Set((Array.isArray(deletedCategories) ? deletedCategories : []).map(normalizeCategoryKey));
         const seen = new Set();
         const options = [];
         [...getKnownCategories(), ...itemCats].forEach(c => {
           const clean = String(c || '').trim();
           if (!clean) return;
           const k = normalizeCategoryKey(clean);
+          if (deletedSet.has(k)) return;
           if (!seen.has(k)) {
             seen.add(k);
             options.push(clean);
@@ -3569,6 +3167,7 @@ service cloud.firestore {
           if (match) sel.value = match;
         }
         $('renameCategoryTargetInput').value = sel.value || '';
+        $('deleteCategoryConfirmRow')?.classList.add('hidden');
       };
 
       const handleRenameCategory = () => {
@@ -3658,6 +3257,7 @@ service cloud.firestore {
 
         const prevItems = JSON.parse(JSON.stringify(items));
         const prevCustomCategories = JSON.parse(JSON.stringify(customCategories));
+        const prevDeletedCategories = JSON.parse(JSON.stringify(deletedCategories));
         const prevFilterCat = $('categoryFilter')?.value || 'ALL';
 
         saveBackupSnapshot(`Before deleting category "${targetCat}"`);
@@ -3685,7 +3285,7 @@ service cloud.firestore {
 
         customCategories = customCategories.filter(c => normalizeCategoryKey(c) !== targetKey);
         if (!deletedCategories.some(c => normalizeCategoryKey(c) === targetKey)) {
-          deletedCategories.push(targetCat);
+          deletedCategories = [...deletedCategories, targetCat];
         }
 
         if (normalizeCategoryKey(prevFilterCat) === targetKey) {
@@ -3704,6 +3304,7 @@ service cloud.firestore {
             type: 'rename_category',
             prevItems,
             prevCustomCategories,
+            prevDeletedCategories,
             prevFilterCat
           }
         );

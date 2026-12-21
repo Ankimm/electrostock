@@ -231,7 +231,7 @@
         <div class="truncate">
           <h1 class="text-xl font-bold leading-none truncate">ElectroStock</h1>
           <div class="flex items-center gap-1.5 text-[11px] cozy-text-muted mt-0.5">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block shadow-[0_0_8px_rgba(16,185,129,0.85)] animate-pulse"></span>
             <span id="saveStatus">Live syncing</span>
           </div>
         </div>
@@ -421,14 +421,14 @@
         </div>
 
         <div id="editCategoryInlineRow" class="hidden flex flex-col gap-2.5 p-3 rounded-2xl cozy-muted border cozy-border">
-          <div class="flex flex-col sm:flex-row gap-2">
-            <select id="renameCategorySourceSelect" class="sm:w-48 px-3 py-1.5 rounded-full border cozy-input text-xs font-semibold"></select>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+            <select id="renameCategorySourceSelect" class="md:col-span-3 px-3 py-2 rounded-full border cozy-input text-xs font-semibold"></select>
             <input id="renameCategoryTargetInput" type="text" placeholder="New category name..."
-              class="flex-1 px-3.5 py-1.5 rounded-full border cozy-input text-xs font-semibold" />
-            <div class="flex items-center gap-1.5 justify-end flex-wrap">
-              <button id="confirmRenameCategoryBtn" type="button" class="px-3.5 py-1.5 rounded-full cozy-accent-btn text-xs font-bold transition">Rename</button>
-              <button id="deleteCategoryBtn" type="button" class="px-3.5 py-1.5 rounded-full badge-out text-xs font-bold hover:opacity-85 transition">Delete</button>
-              <button id="cancelRenameCategoryBtn" type="button" class="px-3.5 py-1.5 rounded-full cozy-card border text-xs font-semibold hover:opacity-85 transition">Close</button>
+              class="md:col-span-4 px-3.5 py-2 rounded-full border cozy-input text-xs font-semibold" />
+            <div class="md:col-span-5 flex items-center justify-end gap-1.5 flex-wrap">
+              <button id="confirmRenameCategoryBtn" type="button" class="px-3.5 py-2 rounded-full cozy-accent-btn text-xs font-bold transition">Rename</button>
+              <button id="deleteCategoryBtn" type="button" class="px-3.5 py-2 rounded-full badge-out text-xs font-bold hover:opacity-85 transition">Delete</button>
+              <button id="cancelRenameCategoryBtn" type="button" class="px-3.5 py-2 rounded-full cozy-card border text-xs font-semibold hover:opacity-85 transition">Close</button>
             </div>
           </div>
           <div id="deleteCategoryConfirmRow" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t cozy-border">
@@ -450,16 +450,16 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="cozy-muted border-b cozy-border text-xs uppercase tracking-wider cozy-text-muted font-bold">
-              <th class="py-3.5 px-4 w-12">S.No</th>
-              <th class="py-3.5 px-4">Category</th>
-              <th class="py-3.5 px-4">Company</th>
-              <th class="py-3.5 px-4">Model</th>
-              <th class="py-3.5 px-4">Colour</th>
-              <th class="py-3.5 px-4">Size / Spec</th>
-              <th class="py-3.5 px-4 text-right">Rate (₹)</th>
-              <th class="py-3.5 px-4 text-center">Quantity</th>
-              <th class="py-3.5 px-4 text-center">Status</th>
-              <th class="py-3.5 px-4 text-right no-print">Actions</th>
+              <th class="py-3.5 px-3 w-12">S.No</th>
+              <th class="py-3.5 px-3">Category</th>
+              <th class="py-3.5 px-3">Company</th>
+              <th class="py-3.5 px-3">Model</th>
+              <th class="py-3.5 px-3">Colour</th>
+              <th class="py-3.5 px-3">Size / Spec</th>
+              <th class="py-3.5 px-3 text-right">Rate (₹)</th>
+              <th class="py-3.5 px-3 text-center">Quantity</th>
+              <th class="py-3.5 px-3 text-center">Status</th>
+              <th class="py-3.5 px-3 text-center w-40 no-print">Actions</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y cozy-border text-sm"></tbody>
@@ -1170,10 +1170,13 @@ service cloud.firestore {
 
     // Single active MQTT bridge client
     let bridgeClient = null;
+    let bridgeClients = [];
     let bridgeConnected = false;
     let bridgeTopic = '';
     let bridgeReconnectTimer = null;
     let bridgeGeneration = 0;
+    let bridgePublishTimer = null;
+    let lastBridgePayloadStr = '';
 
     // =============================================
     // STORAGE & UTILITY HELPERS
@@ -1417,10 +1420,9 @@ service cloud.firestore {
     }
 
     function buildSyncPacket(extra = {}) {
-      pruneTombstones();
       return {
         sender: clientInstanceId,
-        sentAt: Date.now(),
+        roomId: activeRoomId,
         items,
         logs: logs.slice(0, 30),
         pastBills: pastBills.slice(0, 100),
@@ -1428,27 +1430,45 @@ service cloud.firestore {
         deletedCategories,
         deletedTombstones,
         billSeq,
+        updatedAt: Date.now(),
         ...extra
       };
     }
 
-    function publishBridgeSnapshot(extra = {}) {
+    function publishBridgeSnapshot(extra = {}, immediate = false) {
       const packetObj = buildSyncPacket(extra);
 
-      // 1. Instant same-origin BroadcastChannel
+      // 1. Instant same-origin BroadcastChannel (0ms)
       try {
         if (syncChannel) syncChannel.postMessage(packetObj);
       } catch {}
 
-      // 2. Cross-device MQTT WebSocket room broadcast
-      if (!bridgeClient || !bridgeConnected || !bridgeTopic) return;
-      try {
-        const json = JSON.stringify(packetObj);
-        if (json.length < 240000) {
-          bridgeClient.publish(bridgeTopic, json, { qos: 0, retain: true });
+      const sendMqtt = () => {
+        const activeClients = bridgeClients.length > 0 ? bridgeClients : (bridgeClient ? [bridgeClient] : []);
+        if (!activeClients.length || !bridgeTopic) return;
+        try {
+          const json = JSON.stringify(packetObj);
+          if (json.length >= 240000) return;
+          if (!immediate && json === lastBridgePayloadStr) return;
+          lastBridgePayloadStr = json;
+          activeClients.forEach((c) => {
+            try {
+              if (c && c.connected) {
+                c.publish(bridgeTopic, json, { qos: 0, retain: true });
+              }
+            } catch {}
+          });
+        } catch (err) {
+          console.warn('Bridge publish error:', err?.message || err);
         }
-      } catch (err) {
-        console.warn('Bridge publish error:', err?.message || err);
+      };
+
+      if (immediate) {
+        if (bridgePublishTimer) { clearTimeout(bridgePublishTimer); bridgePublishTimer = null; }
+        sendMqtt();
+      } else {
+        if (bridgePublishTimer) clearTimeout(bridgePublishTimer);
+        bridgePublishTimer = setTimeout(sendMqtt, 35);
       }
     }
 
@@ -1594,7 +1614,7 @@ service cloud.firestore {
       }
     }
 
-    // Single, non-conflicting MQTT broker lifecycle
+    // Single, non-conflicting MQTT broker lifecycle (parallel fast race)
     function initRealtimeRoomBridge() {
       activeRoomId = getActiveRoomId();
       const nextTopic = getBridgeTopic(activeRoomId);
@@ -1605,12 +1625,17 @@ service cloud.firestore {
         bridgeReconnectTimer = null;
       }
 
+      if (bridgeClients.length > 0) {
+        bridgeClients.forEach((c) => {
+          try { c.removeAllListeners(); c.end(true); } catch {}
+        });
+        bridgeClients = [];
+      }
       if (bridgeClient) {
         try { bridgeClient.removeAllListeners(); bridgeClient.end(true); } catch {}
         bridgeClient = null;
-        bridgeConnected = false;
       }
-
+      bridgeConnected = false;
       bridgeTopic = nextTopic;
 
       if (typeof window.mqtt === 'undefined' || !window.mqtt || typeof window.mqtt.connect !== 'function') {
@@ -1623,49 +1648,36 @@ service cloud.firestore {
         'wss://broker.hivemq.com:8884/mqtt'
       ];
 
-      const connectBroker = (idx) => {
-        if (gen !== bridgeGeneration) return;
-        if (idx >= brokers.length) {
-          bridgeConnected = false;
-          refreshLiveBadgeStatus();
-          bridgeReconnectTimer = setTimeout(() => initRealtimeRoomBridge(), 5000);
-          return;
-        }
+      let anyConnected = false;
+      const spawned = [];
 
-        const url = brokers[idx];
+      brokers.forEach((url, idx) => {
+        if (gen !== bridgeGeneration) return;
         let client = null;
         try {
           client = window.mqtt.connect(url, {
-            clientId: `${clientInstanceId}_${gen}_${Math.random().toString(36).slice(2, 6)}`,
+            clientId: `${clientInstanceId}_${gen}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
             clean: true,
-            reconnectPeriod: 3000,
-            connectTimeout: 4500,
-            keepalive: 25
+            reconnectPeriod: 1200,
+            connectTimeout: 3000,
+            keepalive: 20
           });
         } catch {
-          connectBroker(idx + 1);
           return;
         }
-
-        let connectedOnce = false;
-        const failTimer = setTimeout(() => {
-          if (connectedOnce || gen !== bridgeGeneration) return;
-          try { client.removeAllListeners(); client.end(true); } catch {}
-          connectBroker(idx + 1);
-        }, 5000);
+        spawned.push(client);
 
         client.on('connect', () => {
           if (gen !== bridgeGeneration) {
             try { client.end(true); } catch {}
             return;
           }
-          clearTimeout(failTimer);
-          connectedOnce = true;
-          bridgeClient = client;
+          anyConnected = true;
           bridgeConnected = true;
+          if (!bridgeClient) bridgeClient = client;
           client.subscribe(bridgeTopic, { qos: 0 });
           refreshLiveBadgeStatus();
-          publishBridgeSnapshot();
+          publishBridgeSnapshot({}, true);
         });
 
         client.on('message', (topic, messageBuf) => {
@@ -1684,21 +1696,26 @@ service cloud.firestore {
 
         client.on('offline', () => {
           if (gen !== bridgeGeneration) return;
-          bridgeConnected = false;
+          const stillOnline = bridgeClients.some(c => c && c.connected);
+          bridgeConnected = stillOnline;
           refreshLiveBadgeStatus();
         });
 
         client.on('error', () => {
           if (gen !== bridgeGeneration) return;
-          bridgeConnected = false;
-          clearTimeout(failTimer);
-          try { client.removeAllListeners(); client.end(true); } catch {}
-          if (bridgeClient === client) bridgeClient = null;
-          connectBroker(idx + 1);
+          const stillOnline = bridgeClients.some(c => c && c.connected);
+          bridgeConnected = stillOnline;
         });
-      };
+      });
 
-      connectBroker(0);
+      bridgeClients = spawned;
+
+      bridgeReconnectTimer = setTimeout(() => {
+        if (gen !== bridgeGeneration) return;
+        if (!anyConnected && !bridgeClients.some(c => c && c.connected)) {
+          initRealtimeRoomBridge();
+        }
+      }, 4500);
     }
 
     function parseFlexibleConfig(raw) {
@@ -2018,7 +2035,7 @@ service cloud.firestore {
       try { localStorage.setItem(STORAGE_KEY_DELETED_CATS, JSON.stringify(deletedCategories)); } catch {}
       try { localStorage.setItem(STORAGE_KEY_TOMBSTONES, JSON.stringify(deletedTombstones)); } catch {}
 
-      publishBridgeSnapshot();
+      publishBridgeSnapshot({}, true);
       scheduleCloudSync(0);
     }
 
@@ -2413,21 +2430,21 @@ service cloud.firestore {
                 <button data-action="inc" data-id="${item.id}" class="no-print w-8 h-8 rounded-full badge-ok font-bold text-base flex items-center justify-center active:scale-90 hover:opacity-85 transition" title="Add 1">+</button>
               </div>
             </td>
-            <td class="py-3 px-4 text-center">
+            <td class="py-3 px-3 text-center">
               <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold ${st.cls}">${st.label}</span>
             </td>
-            <td class="py-3 px-4 text-right no-print">
-              <div class="inline-flex items-center gap-1">
-                <button data-action="bill" data-id="${item.id}" class="p-2 rounded-full cozy-accent-soft hover:opacity-80 transition" title="Add to bill">
+            <td class="py-3 px-3 text-center no-print">
+              <div class="inline-flex items-center justify-center gap-1.5">
+                <button data-action="bill" data-id="${item.id}" class="w-8 h-8 rounded-full cozy-accent-soft inline-flex items-center justify-center hover:opacity-80 transition" title="Add to bill">
                   <i data-lucide="receipt" class="w-4 h-4"></i>
                 </button>
-                <button data-action="dup" data-id="${item.id}" class="p-2 rounded-full cozy-muted hover:opacity-80 transition" title="Duplicate variant">
+                <button data-action="dup" data-id="${item.id}" class="w-8 h-8 rounded-full cozy-muted border inline-flex items-center justify-center hover:opacity-80 transition" title="Duplicate variant">
                   <i data-lucide="copy" class="w-4 h-4"></i>
                 </button>
-                <button data-action="edit" data-id="${item.id}" class="p-2 rounded-full cozy-muted hover:opacity-80 transition" title="Edit item">
+                <button data-action="edit" data-id="${item.id}" class="w-8 h-8 rounded-full cozy-muted border inline-flex items-center justify-center hover:opacity-80 transition" title="Edit item">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
-                <button data-action="del" data-id="${item.id}" class="p-2 rounded-full badge-out hover:opacity-80 transition" title="Delete item">
+                <button data-action="del" data-id="${item.id}" class="w-8 h-8 rounded-full badge-out inline-flex items-center justify-center hover:opacity-80 transition" title="Delete item">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
               </div>

@@ -1,20 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ElectroStock - Cozy Inventory Manager</title>
-
-  <!-- Custom ElectroStock Favicon (SVG Data URI) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23C46B48'/%3E%3Cpath d='M35 12L18 35h13l-2 17 17-23H33l2-17z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<!-- Custom ElectroStock Favicon (SVG Data URI - Midnight Hex & Cyan Bolt) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23070709'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='16.5' fill='none' stroke='%2338BDF8' stroke-opacity='0.55' stroke-width='3'/%3E%3Cpath d='M32 13L48 22V42L32 51L16 42V22L32 13Z' fill='%230070F3' fill-opacity='0.22' stroke='%2338BDF8' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M35.5 19L23 35.5h8.5L29 46l12.5-16.5H33l2.5-10.5z' fill='%2338BDF8'/%3E%3C/svg%3E" />
 
   <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
-  <meta name="theme-color" content="#C46B48" />
+  <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ElectroStock" />
-  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23C46B48'/%3E%3Cpath d='M44 65L90 40L136 65V115L90 140L44 115V65Z' stroke='%23FFFFFF' stroke-width='8' stroke-linejoin='round' fill='none' opacity='0.35'/%3E%3Cpath d='M98 48L62 98H88L80 132L118 82H92L98 48Z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ElectroStock%22%2C%22short_name%22%3A%22ElectroStock%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%230070F3%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg%2520xmlns%3D%27http://www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%2520192%2527%2520rx%3D%2748%2527%2520fill%3D%27%2523070709%27/%253E%253Crect%2520x%3D%274%27%2520y%3D%274%27%2520width%3D%27184%2520184%27%2520rx%3D%2744%27%2520fill%3D%27none%27%2520stroke%3D%27%252338BDF8%27%2520stroke-opacity%3D%270.55%27%2520stroke-width%3D%276%27/%253E%253Cpath%2520d%3D%27M96%252036L146%252064V128L96%2520156L46%2520128V64L96%252036Z%27%2520fill%3D%27%25230070F3%27%2520fill-opacity%3D%270.25%27%2520stroke%3D%27%252338BDF8%27%2520stroke-width%3D%278%27%2520stroke-linejoin%3D%27round%27/%253E%253Cpath%2520d%3D%27M106%252056L68%2520106H94L86%2520138L126%252088H100L106%252056Z%27%2520fill%3D%27%252338BDF8%27/%253E%253C/svg%253E%22%2C%22sizes%3A%22192x192%22%2C%22type%3A%22image/svg+xml%22%2C%22purpose%3A%22any%20maskable%22%7D%5D%7D" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%23070709'/%3E%3Crect x='4' y='4' width='172' height='172' rx='40' fill='none' stroke='%2338BDF8' stroke-opacity='0.55' stroke-width='6'/%3E%3Cpath d='M90 34L138 61V119L90 146L42 119V61L90 34Z' fill='%230070F3' fill-opacity='0.25' stroke='%2338BDF8' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M100 52L63 101H88L80 132L119 83H94L100 52Z' fill='%2338BDF8'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -987,7 +981,11 @@
   </div>
 
   <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     (function () {
       'use strict';
 
@@ -1082,6 +1080,17 @@
 
       let toastTimer = null;
 
+      // Firebase / Live Sync State
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'electrostock-default';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let roomUnsubscribe = null;
+      let isApplyingRemote = false;
+      let syncDebounceTimer = null;
+      const ROOM_STORAGE_PREFIX = 'electrostock_room_data_';
+      const ACTIVE_ROOM_KEY = 'electrostock_active_room';
+
       // =====================================================
       // 2. HELPERS
       // =====================================================
@@ -1141,6 +1150,162 @@
       }
 
       // =====================================================
+      // 2B. LIVE SYNC INDICATOR, LOCAL CACHE & FIRESTORE
+      // =====================================================
+      function setSyncStatus(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('saveStatus');
+        if (label) label.textContent = text;
+        if (!dot) return;
+        dot.className = 'w-2 h-2 rounded-full inline-block transition';
+        if (mode === 'live') {
+          dot.classList.add('bg-emerald-500', 'shadow-[0_0_8px_rgba(16,185,129,0.85)]', 'animate-pulse');
+        } else if (mode === 'syncing') {
+          dot.classList.add('bg-sky-400', 'shadow-[0_0_8px_rgba(56,189,248,0.85)]', 'animate-pulse');
+        } else if (mode === 'offline') {
+          dot.classList.add('bg-amber-400', 'shadow-[0_0_8px_rgba(251,191,36,0.75)]');
+        } else {
+          dot.classList.add('bg-rose-500', 'shadow-[0_0_8px_rgba(244,63,94,0.75)]');
+        }
+      }
+
+      function saveRoomLocalCache() {
+        try {
+          const payload = {
+            items: state.items,
+            categories: state.categories,
+            snapshots: state.snapshots.slice(0, 10),
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(ROOM_STORAGE_PREFIX + state.roomCode, JSON.stringify(payload));
+          localStorage.setItem(ACTIVE_ROOM_KEY, state.roomCode);
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function loadRoomLocalCache(roomCode) {
+        try {
+          const raw = localStorage.getItem(ROOM_STORAGE_PREFIX + roomCode);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.items)) {
+            state.items = cloneItems(parsed.items);
+            state.categories = Array.isArray(parsed.categories) && parsed.categories.length
+              ? [...parsed.categories]
+              : [...DEFAULT_CATEGORIES];
+            if (Array.isArray(parsed.snapshots)) {
+              state.snapshots = parsed.snapshots;
+            }
+            syncCategoriesFromItems();
+            return true;
+          }
+        } catch (err) {
+          // Ignore corrupt cache
+        }
+        return false;
+      }
+
+      function scheduleLiveSyncPush() {
+        saveRoomLocalCache();
+        if (isApplyingRemote) return;
+        if (!db || !currentUser) {
+          setSyncStatus('offline', 'Saved locally (offline)');
+          return;
+        }
+        setSyncStatus('syncing', 'Syncing...');
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(async () => {
+          try {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'electrostock_rooms', state.roomCode);
+            await setDoc(roomRef, {
+              roomCode: state.roomCode,
+              items: state.items,
+              categories: state.categories,
+              snapshots: state.snapshots.slice(0, 10),
+              updatedAt: Date.now()
+            }, { merge: true });
+            setSyncStatus('live', 'Live synced');
+          } catch (err) {
+            console.error('Live sync push error:', err);
+            setSyncStatus('error', 'Sync error (saved locally)');
+          }
+        }, 350);
+      }
+
+      function subscribeToRoom(roomCode) {
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+        if (!db || !currentUser) {
+          setSyncStatus('offline', 'Saved locally (offline)');
+          return;
+        }
+        setSyncStatus('syncing', `Joining ${roomCode}...`);
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'electrostock_rooms', roomCode);
+        roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) {
+            // Seed the new cloud room with current state
+            setSyncStatus('live', 'Live synced');
+            scheduleLiveSyncPush();
+            return;
+          }
+          const data = snap.data() || {};
+          isApplyingRemote = true;
+          try {
+            if (Array.isArray(data.items)) {
+              state.items = cloneItems(data.items);
+            }
+            if (Array.isArray(data.categories) && data.categories.length) {
+              state.categories = [...data.categories];
+            }
+            if (Array.isArray(data.snapshots)) {
+              state.snapshots = data.snapshots;
+            }
+            syncCategoriesFromItems();
+            saveRoomLocalCache();
+            renderInventory();
+            renderBillingCatalogAndLines();
+            setSyncStatus('live', 'Live synced');
+          } finally {
+            isApplyingRemote = false;
+          }
+        }, (err) => {
+          console.error('Live sync listener error:', err);
+          setSyncStatus('error', 'Sync error (saved locally)');
+        });
+      }
+
+      async function initFirebaseSync() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            setSyncStatus('offline', 'Saved locally (offline)');
+            return;
+          }
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (currentUser) {
+            subscribeToRoom(state.roomCode);
+          }
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          setSyncStatus('offline', 'Saved locally (offline)');
+        }
+      }
+
+      // =====================================================
       // 3. THEME & INITIAL SEED
       // =====================================================
       function applyTheme(themeName) {
@@ -1193,6 +1358,7 @@
         });
         if (state.activity.length > 40) state.activity.length = 40;
         renderActivityBadge();
+        scheduleLiveSyncPush();
       }
 
       function recordSnapshot(label) {
@@ -1206,6 +1372,7 @@
           items: cloneItems(state.items)
         });
         if (state.snapshots.length > 15) state.snapshots.length = 15;
+        scheduleLiveSyncPush();
       }
 
       // =====================================================
@@ -1918,6 +2085,7 @@
           state.quickFillCategory = name;
           document.getElementById('newCategoryNameInput').value = '';
           addCatRow.classList.add('hidden');
+          scheduleLiveSyncPush();
           renderInventory();
           renderBillingCatalogAndLines();
           showToast(`Created category "${name}"`);
@@ -2249,14 +2417,18 @@
         });
         document.getElementById('closeLiveSyncBtn').addEventListener('click', () => liveSyncModal.classList.add('hidden'));
         document.getElementById('saveRoomCodeBtn').addEventListener('click', () => {
-          const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+          const code = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
           if (!code) {
-            showToast('Enter a room code');
+            showToast('Enter a valid room code');
             return;
           }
           state.roomCode = code;
           document.getElementById('roomCodeDisplay').textContent = code;
+          try { localStorage.setItem(ACTIVE_ROOM_KEY, code); } catch (err) {}
+          loadRoomLocalCache(code);
+          renderInventory();
           renderBillingCatalogAndLines();
+          subscribeToRoom(code);
           showToast(`Switched to room ${code}`);
         });
 
@@ -2392,13 +2564,50 @@
       // =====================================================
       // 9. BOOTSTRAP
       // =====================================================
+      function syncShortcutManifest() {
+        try {
+          const manifestEl = document.getElementById('dynamicManifest');
+          if (!manifestEl) return;
+          const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='124' fill='#070709'/><rect x='10' y='10' width='492' height='492' rx='114' fill='none' stroke='#38BDF8' stroke-opacity='0.58' stroke-width='14'/><path d='M256 96L392 172V340L256 416L120 340V172L256 96Z' fill='#0070F3' fill-opacity='0.25' stroke='#38BDF8' stroke-width='18' stroke-linejoin='round'/><path d='M284 148L182 282h54l-22 86 116-134h-54l22-86z' fill='#38BDF8'/></svg>`;
+          const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(svg);
+          const manifest = {
+            name: 'ElectroStock',
+            short_name: 'ElectroStock',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#000000',
+            theme_color: '#0070F3',
+            icons: [
+              { src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const nextHref = URL.createObjectURL(blob);
+          if (manifestEl.dataset.blobUrl) {
+            URL.revokeObjectURL(manifestEl.dataset.blobUrl);
+          }
+          manifestEl.dataset.blobUrl = nextHref;
+          manifestEl.href = nextHref;
+        } catch (err) {
+          // Keep static data-URI manifest fallback
+        }
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
         applyTheme('moon');
-        seedInitialStock();
+        syncShortcutManifest();
+        try {
+          const savedRoom = localStorage.getItem(ACTIVE_ROOM_KEY);
+          if (savedRoom) state.roomCode = savedRoom;
+        } catch (err) {}
+        if (!loadRoomLocalCache(state.roomCode)) {
+          seedInitialStock();
+        }
         bindAllUI();
         renderInventory();
         renderBillingCatalogAndLines();
         lucide.createIcons();
+        initFirebaseSync();
       });
     })();
   </script>

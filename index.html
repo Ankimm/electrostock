@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ElectroStock" />
-  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ElectroStock%22%2C%22short_name%22%3A%22ElectroStock%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2305070B%22%2C%22theme_color%22%3A%22%2305070B%22%2C%22icons%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg%2520xmlns%3D%27http://www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%252064%252064%27%253E%253Crect%2520width%3D%2764%252064%27%2520rx%3D%2718%27%2520fill%3D%27%252305070B%27/%253E%253Cpolygon%2520points%3D%2732%2C12%252049%2C22%252049%2C42%252032%2C52%252015%2C42%252015%2C22%27%2520fill%3D%27%27%230070F3%27%2520fill-opacity%3D%270.22%27%2520stroke%3D%27%2338BDF8%27%2520stroke-width%3D%272.6%27/%253E%253Cpath%2520d%3D%27M35.5%252018L22.5%252035h8.5L28.5%252047%252042.5%252029H34l1.5-11z%27%2520fill%3D%27%23FBBF24%27/%253E%253C/svg%253E%22%2C%22sizes%3A%22192x192%20512x512%22%2C%22type%22%3A%22image/svg+xml%22%2C%22purpose%3A%22any%20maskable%22%7D%5D%7D" />
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ElectroStock%22%2C%22short_name%22%3A%22ElectroStock%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2305070B%22%2C%22theme_color%22%3A%22%2305070B%22%2C%22icons%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg%2520xmlns%3D%27http://www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%252064%252064%27%253E%253Crect%2520width%3D%2764%252064%27%2520rx%3D%2718%27%2520fill%3D%27%252305070B%27/%253E%253Cpolygon%2520points%3D%2732%2C12%252049%2C22%252049%2C42%252032%2C52%252015%2C42%252015%2C22%27%2520fill%3D%27%230070F3%27%2520fill-opacity%3D%270.22%27%2520stroke%3D%27%2338BDF8%27%2520stroke-width%3D%272.6%27/%253E%253Cpath%2520d%3D%27M35.5%252018L22.5%252035h8.5L28.5%252047%252042.5%252029H34l1.5-11z%27%2520fill%3D%27%23FBBF24%27/%253E%253C/svg%253E%22%2C%22sizes%3A%22192x192%20512x512%22%2C%22type%22%3A%22image/svg+xml%22%2C%22purpose%3A%22any%20maskable%22%7D%5D%7D" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2305070B'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='%230070F3' fill-opacity='0.22' stroke='%2338BDF8' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M35.5 18L22.5 35h8.5L28.5 47 42.5 29H34l1.5-11z' fill='%23FBBF24'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
@@ -309,37 +309,49 @@
       border-bottom: 0 solid transparent;
     }
 
-    /* Full-bleed mobile bottom dock matching the sticky top bar */
+    /* Full-bleed transparent mobile bottom dock */
     .mobile-bottom-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 35;
-      background-color: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      border-top: 1px solid transparent;
-      border-bottom: 0 solid transparent;
+      background-color: transparent !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-top: 0 solid transparent !important;
+      border-bottom: 0 solid transparent !important;
+      box-shadow: none !important;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body[data-theme="moon"] .mobile-bottom-dock {
-      background-color: transparent;
-      border-top-color: transparent;
+      background-color: transparent !important;
+      background: transparent !important;
+      border-top-color: transparent !important;
     }
 
     .mobile-bottom-dock .dock-btn-active,
     .mobile-bottom-dock button.cozy-muted {
-      background-color: color-mix(in srgb, var(--bg-card) 72%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: rgba(7, 7, 9, 0.35) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
     .dock-btn-active {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
+      background-color: rgba(0, 112, 243, 0.22) !important;
+      color: #60A5FA !important;
+      border-color: rgba(56, 189, 248, 0.55) !important;
+    }
+
+    @media (max-width: 768px) {
+      header.sticky {
+        background-color: rgba(7, 7, 9, 0.88) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom-color: rgba(56, 189, 248, 0.14) !important;
+      }
     }
 
     main,
@@ -412,9 +424,6 @@
       border-color: var(--text-main);
     }
 
-    /* =============================================
-       REFINED TACTILE HOVER EFFECTS (HOVER-CAPABLE)
-       ============================================= */
     @media (hover: hover) and (pointer: fine) {
       .cozy-card,
       button,
@@ -432,12 +441,6 @@
         transform: translateY(-3px);
         border-color: var(--accent);
         box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--accent-soft);
-      }
-
-      #mobileCards > div:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-        box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.24);
       }
 
       .cozy-accent-btn {
@@ -461,41 +464,11 @@
         transform: translateX(140%);
       }
 
-      .cozy-muted:hover,
-      .cozy-accent-soft:hover {
-        transform: translateY(-1px);
-        border-color: var(--accent);
-        box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.25);
-      }
-
-      button:hover [data-lucide],
-      label.cursor-pointer:hover [data-lucide] {
-        transform: scale(1.12) rotate(-4deg);
-        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      .theme-swatch:hover {
-        transform: scale(1.22);
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--accent-soft);
-      }
-      .theme-swatch.active:hover {
-        transform: scale(1.25);
-      }
-
       .cozy-row {
         transition: background-color 0.2s ease, box-shadow 0.2s ease;
       }
       .cozy-row:hover {
         box-shadow: inset 3px 0 0 var(--accent);
-      }
-
-      [data-qty-minus]:hover,
-      [data-qty-plus]:hover {
-        background-color: var(--accent);
-        color: var(--accent-text);
-        border-color: var(--accent);
-        transform: scale(1.1);
       }
     }
 
@@ -1380,7 +1353,7 @@
         state.categories = Array.from(set);
       }
 
-      function buildBrandIconSvg(accentHex = '#F59E0B', rx = 11) {
+      function buildBrandIconSvg(accentHex = '#F59E0B') {
         return (
           `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>` +
           `<rect width='64' height='64' rx='18' fill='#05070B'/>` +
@@ -1391,21 +1364,20 @@
         );
       }
 
-      function buildBrandIconDataUri(accentHex = '#F59E0B', rx = 11) {
-        return 'data:image/svg+xml,' + encodeURIComponent(buildBrandIconSvg(accentHex, rx));
+      function buildBrandIconDataUri(accentHex = '#F59E0B') {
+        return 'data:image/svg+xml,' + encodeURIComponent(buildBrandIconSvg(accentHex));
       }
 
       function syncShortcutManifest() {
         try {
           const themeHex = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#0070F3';
-          const icon192 = buildBrandIconDataUri(themeHex, 11);
-          const icon512 = buildBrandIconDataUri(themeHex, 11);
+          const iconUri = buildBrandIconDataUri(themeHex);
 
           const faviconEl = document.getElementById('faviconLink');
-          if (faviconEl) faviconEl.href = icon192;
+          if (faviconEl) faviconEl.href = iconUri;
 
           const appleEl = document.getElementById('appleTouchIcon');
-          if (appleEl) appleEl.href = icon192;
+          if (appleEl) appleEl.href = iconUri;
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) metaTheme.setAttribute('content', themeHex);
@@ -1420,8 +1392,7 @@
             background_color: '#05070B',
             theme_color: themeHex,
             icons: [
-              { src: icon192, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-              { src: icon512, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+              { src: iconUri, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
             ]
           };
           const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -1473,9 +1444,7 @@
           };
           localStorage.setItem(ROOM_STORAGE_PREFIX + state.roomCode, JSON.stringify(payload));
           localStorage.setItem(ACTIVE_ROOM_KEY, state.roomCode);
-        } catch (err) {
-          // Ignore storage quota / privacy mode errors
-        }
+        } catch (err) {}
       }
 
       function loadRoomLocalCache(roomCode) {
@@ -1494,9 +1463,7 @@
             syncCategoriesFromItems();
             return true;
           }
-        } catch (err) {
-          // Ignore corrupt cache
-        }
+        } catch (err) {}
         return false;
       }
 
@@ -1559,15 +1526,9 @@
 
           isApplyingRemote = true;
           try {
-            if (Array.isArray(data.items)) {
-              state.items = cloneItems(data.items);
-            }
-            if (Array.isArray(data.categories) && data.categories.length) {
-              state.categories = [...data.categories];
-            }
-            if (Array.isArray(data.snapshots)) {
-              state.snapshots = data.snapshots;
-            }
+            if (Array.isArray(data.items)) state.items = cloneItems(data.items);
+            if (Array.isArray(data.categories) && data.categories.length) state.categories = [...data.categories];
+            if (Array.isArray(data.snapshots)) state.snapshots = data.snapshots;
             syncCategoriesFromItems();
             lastLocalWriteHash = computeStateFingerprint();
             saveRoomLocalCache();
@@ -1596,7 +1557,6 @@
               currentUser = cred.user;
               signedIn = true;
             } catch (tokenErr) {
-              // Custom token belongs to a different project/audience; fall back to anonymous auth
               if (tokenErr?.code !== 'auth/custom-token-mismatch') {
                 console.warn('Custom token sign-in failed, falling back to anonymous:', tokenErr);
               }

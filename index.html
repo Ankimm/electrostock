@@ -399,6 +399,114 @@
       border-color: var(--text-main);
     }
 
+    /* =============================================
+       REFINED TACTILE HOVER EFFECTS (HOVER-CAPABLE)
+       ============================================= */
+    @media (hover: hover) and (pointer: fine) {
+      .cozy-card,
+      button,
+      label.cursor-pointer {
+        transition:
+          background-color 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.2s ease;
+      }
+
+      /* Summary cards: subtle lift + accent border glow */
+      section.grid > .cozy-card:hover,
+      section.grid > button.cozy-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--accent-soft);
+      }
+
+      /* Mobile cards: crisp elevation & border accent */
+      #mobileCardsContainer > .cozy-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.24);
+      }
+
+      /* Primary accent buttons: sheen sweep + elevation */
+      .cozy-accent-btn {
+        position: relative;
+        overflow: hidden;
+      }
+      .cozy-accent-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
+        transform: translateX(-140%);
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+      }
+      .cozy-accent-btn:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 10px 20px -8px var(--accent);
+      }
+      .cozy-accent-btn:hover::after {
+        transform: translateX(140%);
+      }
+
+      /* Secondary muted/soft buttons */
+      .cozy-muted:hover,
+      .cozy-accent-soft:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+        box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Lucide icon micro-tilt & scale inside interactive controls */
+      button:hover [data-lucide],
+      label.cursor-pointer:hover [data-lucide] {
+        transform: scale(1.12) rotate(-4deg);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Theme swatches: ring expansion */
+      .theme-swatch:hover {
+        transform: scale(1.22);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .theme-swatch.active:hover {
+        transform: scale(1.25);
+      }
+
+      /* Table rows: smooth tint & subtle edge cue */
+      .cozy-row {
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .cozy-row:hover {
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+
+      /* Stock +/- stepper buttons */
+      [data-qty-delta]:hover {
+        background-color: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+        transform: scale(1.1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cozy-card,
+      button,
+      label.cursor-pointer,
+      .cozy-row,
+      .theme-swatch,
+      .cozy-accent-btn::after,
+      [data-lucide] {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+
     @keyframes rowFlash {
       0% { background-color: var(--flash); }
       100% { background-color: transparent; }

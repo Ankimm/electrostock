@@ -4,18 +4,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ElectroStock — Shop Inventory &amp; Billing</title>
 
-  <!-- Distinct Brand Mark Favicon (Amber/Obsidian Prism & Circuit Node Emblem) -->
-  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'18'%20fill%3D'%2305070B'%2F%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'16'%20fill%3D'none'%20stroke%3D'%230070F3'%20stroke-opacity%3D'0.65'%20stroke-width%3D'2.5'%2F%3E%3Cpolygon%20points%3D'32%2C12%2049%2C22%2049%2C42%2032%2C52%2015%2C42%2015%2C22'%20fill%3D'%230070F3'%20fill-opacity%3D'0.22'%20stroke%3D'%2338BDF8'%20stroke-width%3D'2.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M35.5%2018L22.5%2035h8.5L28.5%2047%2042.5%2029H34l1.5-11z'%20fill%3D'%23FBBF24'%2F%3E%3C%2Fsvg%3E">
+  <!-- ElectroStock midnight-black + electric-blue shortcut branding -->
+  <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="electrostock-icon-192.png?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="electrostock-icon-32.png?v=3">
 
-  <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
+  <!-- Home-screen / PWA icon assets -->
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ElectroStock">
-  <link id="dynamicManifest" rel="manifest" href="blob:https://ankimm.github.io/c596b11d-a239-447a-9be7-2b374270df0f" data-blob-url="blob:https://ankimm.github.io/c596b11d-a239-447a-9be7-2b374270df0f">
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'18'%20fill%3D'%2305070B'%2F%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'16'%20fill%3D'none'%20stroke%3D'%230070F3'%20stroke-opacity%3D'0.65'%20stroke-width%3D'2.5'%2F%3E%3Cpolygon%20points%3D'32%2C12%2049%2C22%2049%2C42%2032%2C52%2015%2C42%2015%2C22'%20fill%3D'%230070F3'%20fill-opacity%3D'0.22'%20stroke%3D'%2338BDF8'%20stroke-width%3D'2.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M35.5%2018L22.5%2035h8.5L28.5%2047%2042.5%2029H34l1.5-11z'%20fill%3D'%23FBBF24'%2F%3E%3C%2Fsvg%3E">
+  <link id="dynamicManifest" rel="manifest" href="electrostock.webmanifest?v=3">
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="electrostock-icon-180.png?v=3">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -571,13 +572,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-amber-300/40" style="background: var(--accent);" aria-hidden="true">
-          <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="20,6 32,13.2 32,26.8 20,34 8,26.8 8,13.2" fill="#05070B" stroke="#FFFBEB" stroke-width="1.6" stroke-linejoin="round"></polygon>
-            <circle cx="20" cy="20" r="4.2" fill="#FBBF24"></circle>
-            <path d="M20 6V15.8M32 13.2L23.6 17.9M8 13.2L16.4 17.9M20 34V24.2" stroke="#FFFBEB" stroke-width="1.6" stroke-linecap="round"></path>
-          </svg>
-        </div>
+        <img src="electrostock-icon-192.png?v=3" alt="" aria-hidden="true" class="w-10 h-10 rounded-2xl shadow-sm shrink-0 object-cover">
         <div class="truncate">
           <div class="flex items-center gap-1.5">
             <h1 class="text-xl font-bold leading-none truncate">ElectroStock</h1>
@@ -2881,33 +2876,20 @@
         state.categories = Array.from(set);
       }
 
-      function buildBrandIconSvg(accentHex = '#F59E0B') {
-        return (
-          `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>` +
-          `<rect width='64' height='64' rx='18' fill='#05070B'/>` +
-          `<rect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='${accentHex}' stroke-opacity='0.65' stroke-width='2.5'/>` +
-          `<polygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='#0070F3' fill-opacity='0.22' stroke='#38BDF8' stroke-width='2.6' stroke-linejoin='round'/>` +
-          `<path d='M35.5 18L22.5 35h8.5L28.5 47 42.5 29H34l1.5-11z' fill='#FBBF24'/>` +
-          `</svg>`
-        );
-      }
-
-      function buildBrandIconDataUri(accentHex = '#F59E0B') {
-        return 'data:image/svg+xml,' + encodeURIComponent(buildBrandIconSvg(accentHex));
-      }
-
+      // Use the same supplied midnight-black / electric-blue symbol throughout
+      // the website, browser tab, iOS home screen, and Android PWA shortcut.
       function syncShortcutManifest() {
         try {
-          // Use a valid solid theme color matching the active page surface.
-          // Android/Chrome controls the native navigation-bar surface.
           const pageHex = getComputedStyle(document.body).getPropertyValue('--bg-page').trim() || '#000000';
-          const iconUri = buildBrandIconDataUri(getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#0070F3');
+          const icon192 = new URL('electrostock-icon-192.png?v=3', document.baseURI).href;
+          const icon512 = new URL('electrostock-icon-512.png?v=3', document.baseURI).href;
+          const icon180 = new URL('electrostock-icon-180.png?v=3', document.baseURI).href;
 
           const faviconEl = document.getElementById('faviconLink');
-          if (faviconEl) faviconEl.href = iconUri;
+          if (faviconEl) faviconEl.href = icon192;
 
           const appleEl = document.getElementById('appleTouchIcon');
-          if (appleEl) appleEl.href = iconUri;
+          if (appleEl) appleEl.href = icon180;
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) metaTheme.setAttribute('content', pageHex);
@@ -2917,23 +2899,24 @@
           const manifest = {
             name: 'ElectroStock',
             short_name: 'ElectroStock',
-            start_url: '.',
+            start_url: './',
+            scope: './',
             display: 'standalone',
             background_color: pageHex,
             theme_color: pageHex,
             icons: [
-              { src: iconUri, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' }
             ]
           };
           const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
           const nextHref = URL.createObjectURL(blob);
-          if (manifestEl.dataset.blobUrl) {
-            URL.revokeObjectURL(manifestEl.dataset.blobUrl);
-          }
+          if (manifestEl.dataset.blobUrl) URL.revokeObjectURL(manifestEl.dataset.blobUrl);
           manifestEl.dataset.blobUrl = nextHref;
           manifestEl.href = nextHref;
         } catch (err) {
-          // Keep static data-URI fallback
+          // Static PNG and webmanifest references in the document head remain as fallback.
+          console.warn('Could not refresh shortcut manifest:', err);
         }
       }
 

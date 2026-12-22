@@ -8,7 +8,7 @@
   <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'18'%20fill%3D'%2305070B'%2F%3E%3Crect%20x%3D'2'%20y%3D'2'%20width%3D'60'%20height%3D'60'%20rx%3D'16'%20fill%3D'none'%20stroke%3D'%230070F3'%20stroke-opacity%3D'0.65'%20stroke-width%3D'2.5'%2F%3E%3Cpolygon%20points%3D'32%2C12%2049%2C22%2049%2C42%2032%2C52%2015%2C42%2015%2C22'%20fill%3D'%230070F3'%20fill-opacity%3D'0.22'%20stroke%3D'%2338BDF8'%20stroke-width%3D'2.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M35.5%2018L22.5%2035h8.5L28.5%2047%2042.5%2029H34l1.5-11z'%20fill%3D'%23FBBF24'%2F%3E%3C%2Fsvg%3E">
 
   <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
-  <meta name="theme-color" content="rgba(0, 0, 0, 0)">
+  <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -534,25 +534,31 @@
     }
   </style>
 
-  <style id="android-bottom-edge-to-edge-transparency">
+  <style id="android-bottom-system-area-blend">
+    /* Keep the app surface continuous behind the Android bottom safe-area inset.
+       The OS still owns its navigation controls; the app can only theme/match that area. */
     @media (max-width: 768px) {
       html, body {
-        background-color: transparent !important;
+        background-color: var(--bg-page, #000000) !important;
         border-bottom: 0 !important;
       }
       body {
-        padding-bottom: 0 !important;
-        margin-bottom: 0 !important;
         min-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        margin-bottom: 0 !important;
       }
       body::before {
-        /* Keep the page's normal background, but do not paint over Android's bottom safe area. */
-        bottom: env(safe-area-inset-bottom, 0px) !important;
+        /* Extend the same page background below the visible viewport, including the safe area. */
+        bottom: calc(-18vh - env(safe-area-inset-bottom, 0px)) !important;
       }
+
+      /* Remove the four legacy quick-action buttons even if an older cached markup copy is served. */
       nav.mobile-bottom-dock,
       .mobile-bottom-dock,
       #dockStockBtn, #dockBillBtn, #dockAddBtn, #dockSyncBtn, #dockBillBadge {
         display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
       }
     }
   </style>
@@ -2892,8 +2898,8 @@
 
       function syncShortcutManifest() {
         try {
-          // Match the PWA system-bar theme to the active page surface. Android controls
-          // true system-bar transparency, so the supported web approach is color matching.
+          // Use a valid solid theme color matching the active page surface.
+          // Android/Chrome controls the native navigation-bar surface.
           const pageHex = getComputedStyle(document.body).getPropertyValue('--bg-page').trim() || '#000000';
           const iconUri = buildBrandIconDataUri(getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#0070F3');
 
@@ -2904,7 +2910,7 @@
           if (appleEl) appleEl.href = iconUri;
 
           const metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', 'rgba(0, 0, 0, 0)');
+          if (metaTheme) metaTheme.setAttribute('content', pageHex);
 
           const manifestEl = document.getElementById('dynamicManifest');
           if (!manifestEl) return;
@@ -2914,7 +2920,7 @@
             start_url: '.',
             display: 'standalone',
             background_color: pageHex,
-            theme_color: 'rgba(0, 0, 0, 0)',
+            theme_color: pageHex,
             icons: [
               { src: iconUri, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
             ]

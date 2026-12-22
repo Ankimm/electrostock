@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ElectroStock — Shop Inventory &amp; Billing</title>
 
-  <!-- Exact Website Brand Mark Favicon (SVG Data URI - Rounded Accent Square, Hex Frame & White Bolt) -->
-  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230070F3'/%3E%3Cpath d='M8 14.5L20 8L32 14.5V25.5L20 32L8 25.5V14.5Z' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linejoin='round' opacity='0.35'/%3E%3Cpath d='M8 14.5L20 21L32 14.5' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round' opacity='0.35'/%3E%3Cpath d='M22.2 10.5L13.5 22.5H20L18.2 29.8L26.8 17.8H20.3L22.2 10.5Z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <!-- Distinct Brand Mark Favicon (Amber/Obsidian Prism & Circuit Node Emblem) -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23F59E0B'/%3E%3Cpolygon points='20,7 32,14 32,26 20,33 8,26 8,14' fill='%2305070B' stroke='%23FFFBEB' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='4.2' fill='%23F59E0B'/%3E%3Cpath d='M20 7V15.8M32 14L23.6 18M8 14L16.4 18M20 33V24.2' stroke='%23FFFBEB' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <!-- Mobile Home Screen App Icon & Web App Manifest (iOS & Android) -->
-  <meta name="theme-color" content="#0070F3" />
+  <meta name="theme-color" content="#05070B" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ElectroStock" />
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ElectroStock%22%2C%22short_name%22%3A%22ElectroStock%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2305070B%22%2C%22theme_color%22%3A%22%2305070B%22%2C%22icons%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg%2520xmlns%3D%27http://www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%252040%252040%27%253E%253Crect%2520width%3D%2740%252040%27%2520rx%3D%2711%27%2520fill%3D%27%2523F59E0B%27/%253E%253Cpolygon%2520points%3D%2720%2C7%252032%2C14%252032%2C26%252020%2C33%25208%2C26%25208%2C14%27%2520fill%3D%27%252305070B%27%2520stroke%3D%27%2523FFFBEB%27%2520stroke-width%3D%271.6%27/%253E%253Ccircle%2520cx%3D%2720%27%2520cy%3D%2720%27%2520r%3D%274.2%27%2520fill%3D%27%2523F59E0B%27/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image/svg+xml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23F59E0B'/%3E%3Cpolygon points='20,7 32,14 32,26 20,33 8,26 8,14' fill='%2305070B' stroke='%23FFFBEB' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='20' r='4.2' fill='%23F59E0B'/%3E%3Cpath d='M20 7V15.8M32 14L23.6 18M8 14L16.4 18M20 33V24.2' stroke='%23FFFBEB' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -72,6 +74,10 @@
       --danger-text: #FCA5A5;
       --flash: rgba(56, 189, 248, 0.22);
       background-color: var(--bg-page);
+    }
+
+    body[data-theme="moon"]::before {
+      background-color: #000000;
       background-image:
         radial-gradient(2px 2px at 2% 4%, rgba(255, 255, 255, 0.95) 99%, transparent),
         radial-gradient(1px 1px at 5% 11%, rgba(255, 255, 255, 0.65) 99%, transparent),
@@ -196,14 +202,32 @@
         radial-gradient(1.8px 1.8px at 93% 81%, rgba(255, 255, 255, 0.94) 99%, transparent),
         radial-gradient(1px 1px at 96% 91%, rgba(255, 255, 255, 0.66) 99%, transparent),
         radial-gradient(1.3px 1.3px at 98% 84%, rgba(255, 255, 255, 0.81) 99%, transparent);
-      background-attachment: fixed;
+      background-size: 100% 100dvh;
       background-repeat: repeat;
     }
 
     @media (max-width: 768px) {
-      body[data-theme="moon"] {
+      body[data-theme="moon"]::before {
         background-attachment: scroll;
         background-size: 100% 100dvh;
+      }
+
+      /* Transparent bottom edge & full-bleed safe-area extension on mobile */
+      html,
+      body,
+      main,
+      #inventoryView,
+      #billView,
+      header,
+      footer,
+      .fixed.bottom-0,
+      .sticky.bottom-0 {
+        border-bottom-color: transparent !important;
+      }
+
+      body {
+        background-color: transparent !important;
+        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
       }
     }
 
@@ -272,24 +296,51 @@
       max-width: 100%;
       overflow-x: hidden;
       background-color: var(--bg-page);
+      border-bottom: 0 solid transparent;
     }
 
     body::before {
       content: "";
       position: fixed;
-      inset: 0;
+      inset: -18vh calc(-1 * env(safe-area-inset-right, 0px)) calc(-18vh - env(safe-area-inset-bottom, 0px)) calc(-1 * env(safe-area-inset-left, 0px));
       z-index: -1;
       pointer-events: none;
       background-color: var(--bg-page);
-      background-image: inherit;
-      background-repeat: inherit;
-      background-size: inherit;
+      border-bottom: 0 solid transparent;
     }
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    main,
+    #inventoryView,
+    #billView {
+      border-bottom-color: transparent;
+      background-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -12vh 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--bg-page);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       transition: background-color 0.25s ease, color 0.25s ease;
     }
@@ -368,19 +419,22 @@
 <body data-theme="moon" class="min-h-screen antialiased">
 
   <!-- ===================== TOP BAR ===================== -->
-  <header class="cozy-card border-b sticky top-0 z-30 no-print shadow-sm">
+  <header class="cozy-card border-b sticky top-0 z-30 no-print shadow-sm" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl cozy-accent-btn flex items-center justify-center shadow-sm shrink-0 overflow-hidden" aria-hidden="true">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-amber-300/40" style="background: var(--accent);" aria-hidden="true">
           <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 14.5L20 8L32 14.5V25.5L20 32L8 25.5V14.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" opacity="0.35"/>
-            <path d="M8 14.5L20 21L32 14.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity="0.35"/>
-            <path d="M22.2 10.5L13.5 22.5H20L18.2 29.8L26.8 17.8H20.3L22.2 10.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <polygon points="20,6 32,13.2 32,26.8 20,34 8,26.8 8,13.2" fill="#05070B" stroke="#FFFBEB" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="20" cy="20" r="4.2" fill="#FBBF24"/>
+            <path d="M20 6V15.8M32 13.2L23.6 17.9M8 13.2L16.4 17.9M20 34V24.2" stroke="#FFFBEB" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-xl font-bold leading-none truncate">ElectroStock</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xl font-bold leading-none truncate">ElectroStock</h1>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold cozy-accent-soft border cozy-border">v2 · Edge</span>
+          </div>
           <div class="flex items-center gap-1.5 text-[11px] cozy-text-muted mt-0.5">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block shadow-[0_0_8px_rgba(16,185,129,0.85)] animate-pulse"></span>
             <span id="saveStatus">Ready &amp; synced</span>
@@ -459,7 +513,7 @@
   </div>
 
   <!-- ===================== MAIN INVENTORY VIEW ===================== -->
-  <main id="inventoryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+  <main id="inventoryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5" style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
 
     <!-- Dashboard Summary Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
@@ -550,7 +604,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs cozy-text-muted px-1">
-        <div id="resultsSummary">Showing 0 items</div>
+        <div id="resultCount">Showing 0 items</div>
         <button id="resetFiltersBtn" class="hidden font-semibold underline hover:opacity-80">Reset filters</button>
       </div>
     </section>
@@ -660,6 +714,10 @@
           <div class="flex justify-between">
             <span class="cozy-text-muted">Subtotal</span>
             <span id="billSubtotal" class="font-bold num-badge">₹0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="billDiscount" class="cozy-text-muted">Discount (₹)</label>
+            <input id="billDiscount" type="number" min="0" step="1" value="0" class="w-24 px-2.5 py-1 rounded-xl border cozy-input text-right text-sm num-badge" />
           </div>
           <div class="flex items-center justify-between gap-2">
             <label for="billTaxRate" class="cozy-text-muted">GST / Tax (%)</label>
@@ -858,7 +916,7 @@
       let state = {
         items: loadJson(STORAGE_KEYS.ITEMS, SAMPLE_DATA.retail),
         theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'moon',
-        bill: loadJson(STORAGE_KEYS.BILL, { customer: '', taxRate: 18, lines: [] }),
+        bill: loadJson(STORAGE_KEYS.BILL, { customer: '', discount: 0, taxRate: 18, lines: [] }),
         activity: loadJson(STORAGE_KEYS.ACTIVITY, []),
         snapshots: loadJson(STORAGE_KEYS.SNAPSHOTS, []),
         undoStack: loadJson(STORAGE_KEYS.UNDO, []),
@@ -934,14 +992,23 @@
         document.body.setAttribute('data-theme', theme);
         localStorage.setItem(STORAGE_KEYS.THEME, theme);
 
-        const themeColors = {
-          cream: '#FAF6F0',
-          moon: '#000000',
-          latte: '#F4EDE4',
-          midnight: '#1C1A18'
+        const themeMeta = {
+          cream: { bg: '#FAF6F0', accent: '#C46B48' },
+          moon: { bg: '#000000', accent: '#0070F3' },
+          latte: { bg: '#F4EDE4', accent: '#826255' },
+          midnight: { bg: '#1C1A18', accent: '#E2A25E' }
         };
+        const cfg = themeMeta[theme] || themeMeta.moon;
+
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', themeColors[theme] || '#000000');
+        if (metaTheme) metaTheme.setAttribute('content', cfg.bg);
+
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='${encodeURIComponent(cfg.accent)}'/><path d='M8 14.5L20 8L32 14.5V25.5L20 32L8 25.5V14.5Z' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linejoin='round' opacity='0.35'/><path d='M8 14.5L20 21L32 14.5' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round' opacity='0.35'/><path d='M22.2 10.5L13.5 22.5H20L18.2 29.8L26.8 17.8H20.3L22.2 10.5Z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='1.2' stroke-linejoin='round'/></svg>`;
+        const dataUri = `data:image/svg+xml,${svg}`;
+        const fav = document.getElementById('faviconLink');
+        const apple = document.getElementById('appleTouchIcon');
+        if (fav) fav.setAttribute('href', dataUri);
+        if (apple) apple.setAttribute('href', dataUri);
 
         document.querySelectorAll('[data-theme-btn]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.themeBtn === theme);
@@ -1029,7 +1096,7 @@
           state.filters.company !== 'ALL' || state.filters.status !== 'ALL';
         document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.filters.search);
         document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilter);
-        document.getElementById('resultsSummary').textContent =
+        document.getElementById('resultCount').textContent =
           `Showing ${filtered.length} of ${state.items.length} items`;
 
         if (filtered.length === 0) {
@@ -1114,6 +1181,7 @@
           state.items.map(i => `<option value="${esc(i.id)}">${esc(i.model)} (${i.qty} left · ${formatINR(i.price)})</option>`).join('');
 
         document.getElementById('billCustomerInput').value = state.bill.customer || '';
+        document.getElementById('billDiscount').value = state.bill.discount ?? 0;
         document.getElementById('billTaxRate').value = state.bill.taxRate ?? 18;
 
         const tbody = document.getElementById('billTableBody');
@@ -1142,9 +1210,11 @@
         }
 
         const subtotal = state.bill.lines.reduce((s, l) => s + l.price * l.qty, 0);
+        const discount = Math.max(0, Math.min(subtotal, Number(state.bill.discount || 0)));
+        const taxable = Math.max(0, subtotal - discount);
         const rate = Math.max(0, Number(state.bill.taxRate || 0));
-        const tax = subtotal * (rate / 100);
-        const total = subtotal + tax;
+        const tax = taxable * (rate / 100);
+        const total = taxable + tax;
 
         document.getElementById('billSubtotal').textContent = formatINR(subtotal);
         document.getElementById('billTaxAmount').textContent = formatINR(tax);
@@ -1347,6 +1417,7 @@
 
         // Bill actions
         document.getElementById('billCustomerInput').addEventListener('input', e => { state.bill.customer = e.target.value; persistAll(false); });
+        document.getElementById('billDiscount').addEventListener('input', e => { state.bill.discount = Math.max(0, Number(e.target.value || 0)); persistAll(false); renderBill(); });
         document.getElementById('billTaxRate').addEventListener('input', e => { state.bill.taxRate = Number(e.target.value || 0); persistAll(false); renderBill(); });
         document.getElementById('billQuickAddBtn').addEventListener('click', () => {
           const val = document.getElementById('billQuickAddSelect').value;

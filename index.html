@@ -309,14 +309,30 @@
       border-bottom: 0 solid transparent;
     }
 
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
+    /* Full-bleed mobile bottom dock matching the sticky top bar */
+    .mobile-bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background-color: color-mix(in srgb, var(--bg-card) 82%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      border-bottom: 0 solid transparent;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body[data-theme="moon"] .mobile-bottom-dock {
+      background-color: rgba(7, 7, 9, 0.72);
+      border-top-color: rgba(56, 189, 248, 0.16);
+    }
+
+    .dock-btn-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     main,
@@ -621,7 +637,7 @@
   </div>
 
   <!-- ===================== MAIN INVENTORY VIEW ===================== -->
-  <main id="inventoryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5" style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
+  <main id="inventoryView" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5" style="padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));">
 
     <!-- Dashboard Summary Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
@@ -757,7 +773,7 @@
   </main>
 
   <!-- ===================== FULL-SCREEN BILL CALCULATOR VIEW ===================== -->
-  <section id="billView" class="hidden max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-5">
+  <section id="billView" class="hidden max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-5" style="padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));">
     <div class="flex flex-wrap items-center justify-between gap-3 no-print">
       <div class="flex items-center gap-3">
         <button id="backToInventoryBtn" class="px-4 py-2 rounded-full cozy-muted border text-sm font-semibold flex items-center gap-1.5 hover:opacity-85">
@@ -989,7 +1005,33 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 no-print pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-24 md:bottom-4 right-4 z-[60] space-y-2 no-print pointer-events-none"></div>
+
+  <!-- ===================== FULL-BLEED MOBILE BOTTOM DOCK ===================== -->
+  <nav id="mobileBottomDock" class="mobile-bottom-dock md:hidden no-print" aria-label="Mobile quick actions">
+    <div class="max-w-7xl mx-auto px-2 py-1.5 grid grid-cols-4 gap-1.5">
+      <button id="dockStockBtn" type="button" class="dock-btn-active flex flex-col items-center justify-center py-2 px-1 rounded-2xl border border-transparent text-[11px] font-bold transition">
+        <i data-lucide="boxes" class="w-4 h-4 mb-0.5"></i>
+        <span>Stock</span>
+      </button>
+
+      <button id="dockBillBtn" type="button" class="relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl border border-transparent cozy-text-muted text-[11px] font-bold transition">
+        <i data-lucide="receipt" class="w-4 h-4 mb-0.5"></i>
+        <span>Bill</span>
+        <span id="dockBillBadge" class="hidden absolute top-1 right-3 px-1.5 rounded-full cozy-accent-btn text-[9px] font-bold num-badge">0</span>
+      </button>
+
+      <button id="dockAddBtn" type="button" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl cozy-accent-btn text-[11px] font-bold shadow-sm transition">
+        <i data-lucide="plus" class="w-4 h-4 mb-0.5"></i>
+        <span>Add</span>
+      </button>
+
+      <button id="dockBackupBtn" type="button" class="flex flex-col items-center justify-center py-2 px-1 rounded-2xl border border-transparent cozy-text-muted text-[11px] font-bold transition">
+        <i data-lucide="shield-check" class="w-4 h-4 mb-0.5"></i>
+        <span>Backup</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
     (function () {
@@ -1188,6 +1230,12 @@
         badge.textContent = billCount;
         badge.classList.toggle('hidden', billCount === 0);
 
+        const dockBadge = document.getElementById('dockBillBadge');
+        if (dockBadge) {
+          dockBadge.textContent = billCount;
+          dockBadge.classList.toggle('hidden', billCount === 0);
+        }
+
         const actBadge = document.getElementById('activityBadge');
         actBadge.textContent = state.activity.length;
         actBadge.classList.toggle('hidden', state.activity.length === 0);
@@ -1337,6 +1385,16 @@
         document.getElementById('inventoryView').classList.toggle('hidden', isBill);
         document.getElementById('billView').classList.toggle('hidden', !isBill);
         document.getElementById('billBtnLabel').textContent = isBill ? 'Stock' : 'Bill';
+
+        const stockDock = document.getElementById('dockStockBtn');
+        const billDock = document.getElementById('dockBillBtn');
+        if (stockDock && billDock) {
+          stockDock.classList.toggle('dock-btn-active', !isBill);
+          stockDock.classList.toggle('cozy-text-muted', isBill);
+          billDock.classList.toggle('dock-btn-active', isBill);
+          billDock.classList.toggle('cozy-text-muted', !isBill);
+        }
+
         if (isBill) renderBill();
       }
 
@@ -1522,77 +1580,10 @@
           setView(state.view === 'bill' ? 'inventory' : 'bill');
         });
         document.getElementById('backToInventoryBtn').addEventListener('click', () => setView('inventory'));
-
-        // Bill actions
-        document.getElementById('billCustomerInput').addEventListener('input', e => { state.bill.customer = e.target.value; persistAll(false); });
-        document.getElementById('billDiscount').addEventListener('input', e => { state.bill.discount = Math.max(0, Number(e.target.value || 0)); persistAll(false); renderBill(); });
-        document.getElementById('billTaxRate').addEventListener('input', e => { state.bill.taxRate = Number(e.target.value || 0); persistAll(false); renderBill(); });
-        document.getElementById('billQuickAddBtn').addEventListener('click', () => {
-          const val = document.getElementById('billQuickAddSelect').value;
-          if (val) { addItemToBill(val); renderBill(); }
-        });
-        document.getElementById('billTableBody').addEventListener('change', e => {
-          const inp = e.target.closest('[data-bill-qty]');
-          if (!inp) return;
-          const idx = Number(inp.dataset.billQty);
-          state.bill.lines[idx].qty = Math.max(1, Math.floor(Number(inp.value || 1)));
-          persistAll(false);
-          renderBill();
-        });
-        document.getElementById('billTableBody').addEventListener('click', e => {
-          const rm = e.target.closest('[data-bill-rm]');
-          if (!rm) return;
-          state.bill.lines.splice(Number(rm.dataset.billRm), 1);
-          persistAll(false);
-          renderBill();
-        });
-        document.getElementById('clearBillBtn').addEventListener('click', () => {
-          state.bill.lines = [];
-          persistAll(false);
-          renderBill();
-          toast('Bill cleared');
-        });
-        document.getElementById('printBillBtn').addEventListener('click', () => {
-          document.getElementById('printDate').textContent = 'Invoice · ' + (state.bill.customer || 'Walk-in') + ' · ' + new Date().toLocaleString();
-          window.print();
-        });
-        document.getElementById('checkoutBillBtn').addEventListener('click', () => {
-          if (!state.bill.lines.length) return toast('Add items to the bill first.', 'warn');
-          pushUndo('Checkout bill');
-          state.bill.lines.forEach(line => {
-            const item = state.items.find(i => i.id === line.itemId);
-            if (item) {
-              item.qty = Math.max(0, item.qty - line.qty);
-              item.updatedAt = Date.now();
-            }
-          });
-          logActivity(`Billed ${state.bill.lines.length} line(s) for ${state.bill.customer || 'Walk-in'}`);
-          state.bill.lines = [];
-          persistAll();
-          renderBill();
-          renderInventory();
-          toast('Sale completed & stock deducted');
-        });
-
-        // Samples modal
-        document.getElementById('openSamplesBtn').addEventListener('click', () => document.getElementById('samplesModal').classList.remove('hidden'));
-        document.querySelectorAll('[data-sample]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const key = btn.dataset.sample;
-            state.snapshots.unshift({ label: 'Auto before sample', date: new Date().toLocaleString(), items: structuredClone(state.items) });
-            pushUndo('Load sample');
-            state.items = structuredClone(SAMPLE_DATA[key] || SAMPLE_DATA.retail);
-            logActivity(`Loaded ${key} sample catalog`);
-            persistAll();
-            renderFilterOptions();
-            renderInventory();
-            document.getElementById('samplesModal').classList.add('hidden');
-            toast('Sample inventory loaded');
-          });
-        });
-
-        // Backup modal
-        document.getElementById('openBackupBtn').addEventListener('click', () => {
+        document.getElementById('dockStockBtn').addEventListener('click', () => setView('inventory'));
+        document.getElementById('dockBillBtn').addEventListener('click', () => setView('bill'));
+        document.getElementById('dockAddBtn').addEventListener('click', () => openItemModal());
+        document.getElementById('dockBackupBtn').addEventListener('click', () => {
           renderSnapshots();
           document.getElementById('backupModal').classList.remove('hidden');
         });

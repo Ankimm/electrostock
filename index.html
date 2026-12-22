@@ -1779,27 +1779,61 @@
             showToast('Select a category to rename');
             return;
           }
-          if (!newName || oldName === newName) {
+          if (!newName) {
+            showToast('Enter a new category name');
+            return;
+          }
+          if (oldName === newName) {
             showToast('Enter a different new category name');
             return;
           }
+
+          const oldLower = oldName.toLowerCase();
+          const newLower = newName.toLowerCase();
           const prev = cloneItems(state.items);
+
+          // Update all matching items (case-insensitive match so no stale category remains)
+          let updatedItemsCount = 0;
           state.items.forEach(item => {
-            if (item.category === oldName) item.category = newName;
+            if (String(item.category || '').trim().toLowerCase() === oldLower) {
+              item.category = newName;
+              updatedItemsCount++;
+            }
           });
-          // Replace oldName with newName and deduplicate
-          state.categories = Array.from(new Set(
-            state.categories.map(c => (c === oldName ? newName : c))
-          ));
-          if (!state.categories.includes(newName)) state.categories.push(newName);
-          if (state.categoryFilter === oldName) state.categoryFilter = newName;
-          if (state.quickFillCategory === oldName) state.quickFillCategory = newName;
-          if (state.bill.category === oldName) state.bill.category = newName;
-          logActivity(`Renamed category "${oldName}" → "${newName}"`, prev);
+
+          // Replace old category in place inside state.categories (no duplicate created)
+          let replaced = false;
+          const nextCategories = [];
+          const seen = new Set();
+          state.categories.forEach(c => {
+            const cLower = String(c || '').trim().toLowerCase();
+            if (cLower === oldLower) {
+              if (!seen.has(newLower)) {
+                nextCategories.push(newName);
+                seen.add(newLower);
+              }
+              replaced = true;
+            } else if (!seen.has(cLower)) {
+              nextCategories.push(c);
+              seen.add(cLower);
+            }
+          });
+          if (!replaced && !seen.has(newLower)) {
+            nextCategories.push(newName);
+          }
+          state.categories = nextCategories;
+
+          // Keep active filters synced with the renamed category
+          if (state.categoryFilter.toLowerCase() === oldLower) state.categoryFilter = newName;
+          if (state.quickFillCategory.toLowerCase() === oldLower) state.quickFillCategory = newName;
+          if (state.bill.category.toLowerCase() === oldLower) state.bill.category = newName;
+
+          logActivity(`Renamed category "${oldName}" → "${newName}" (${updatedItemsCount} items)`, prev);
           editCatRow.classList.add('hidden');
           delConfirmRow.classList.add('hidden');
           renderInventory();
           renderBillingCatalogAndLines();
+          populateRenameCategorySelect();
           showToast(`Renamed "${oldName}" to "${newName}"`);
         });
 

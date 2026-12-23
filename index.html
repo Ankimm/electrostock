@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ElectroStock">
-  <link id="dynamicManifest" rel="manifest" href="electrostock.webmanifest?v=5">
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="electrostock-icon-180.png?v=5">
+  <link id="dynamicManifest" rel="manifest" href="./electrostock.webmanifest?v=7">
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./electrostock-icon-180-v7.png?v=7">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -2896,11 +2896,11 @@
             brandLogo.src = faviconEl.href;
           }
           const appleEl = document.getElementById('appleTouchIcon');
-          if (appleEl) appleEl.href = new URL('electrostock-icon-180.png?v=5', document.baseURI).href;
+          if (appleEl) appleEl.href = new URL('./electrostock-icon-180-v7.png?v=7', document.baseURI).href;
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) metaTheme.setAttribute('content', pageHex);
           const manifestEl = document.getElementById('dynamicManifest');
-          if (manifestEl) manifestEl.href = new URL('electrostock.webmanifest?v=5', document.baseURI).href;
+          if (manifestEl) manifestEl.href = new URL('./electrostock.webmanifest?v=7', document.baseURI).href;
         } catch (err) {
           console.warn('Could not refresh shortcut branding:', err);
         }

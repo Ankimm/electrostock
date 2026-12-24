@@ -1,0 +1,7 @@
+ElectroStock Christmas icon deployment v11
+
+Upload every file in this folder directly into the ROOT of your GitHub Pages repository (same folder as index.html). Replace index.html and manifest.json, and add/replace every icon file. Do not upload this folder as a nested folder.
+
+This package keeps the current website code and Christmas decorations; the icon asset paths and manifest are aligned to v11 to bust browser/PWA icon caches.
+
+After committing: wait for GitHub Pages to deploy, check /electrostock/manifest.json?v=11 and confirm it lists the v11 icon files. Then remove the old installed shortcut/app and install/add it again from Chrome. Desktop browsers may need a hard refresh or favicon cache refresh.

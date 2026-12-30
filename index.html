@@ -4928,6 +4928,8 @@
               Upload Image
               <input id="fImageFile" type="file" accept="image/*" class="sr-only">
             </label>
+            <button type="button" id="fCameraBtn" class="px-4 py-2 rounded-full cozy-muted border text-xs font-bold">Take Photo</button>
+            <input id="fCameraFile" type="file" accept="image/*" capture="environment" class="hidden">
             <button type="button" id="fImageRemove" class="hidden px-4 py-2 rounded-full badge-out text-xs font-bold">Remove Image</button>
           </div>
           <label for="fImageUrl" class="block text-xs font-bold cozy-text-muted">Paste Image URL</label>
@@ -4983,6 +4985,19 @@
           <button id="saveItemBtn" type="submit" class="px-6 py-2.5 rounded-full cozy-accent-btn text-sm font-bold shadow-sm transition">Save Item</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===================== CAMERA ===================== -->
+  <div id="cameraModal" class="hidden fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-label="Take product photo">
+    <div class="cozy-card rounded-3xl border max-w-lg w-full p-4 space-y-3">
+      <video id="cameraVideo" class="w-full rounded-2xl bg-black" style="max-height:60vh" autoplay playsinline muted></video>
+      <p id="cameraMessage" class="text-xs cozy-text-muted text-center" aria-live="polite"></p>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" id="cameraCancelBtn" class="px-5 py-2.5 rounded-full cozy-muted border text-sm font-semibold">Cancel</button>
+        <button type="button" id="cameraDeviceBtn" class="hidden px-5 py-2.5 rounded-full cozy-muted border text-sm font-semibold">Use Device Camera</button>
+        <button type="button" id="cameraShotBtn" class="px-6 py-2.5 rounded-full cozy-accent-btn text-sm font-bold">Capture</button>
+      </div>
     </div>
   </div>
 
@@ -5843,27 +5858,100 @@
         if (token === formImageToken && formImage) showFormPreview(src, src ? '' : 'Saved photo is not available on this device yet');
       }
 
+      async function useImageFile(file) {
+        const token = ++formImageToken;
+        const save = document.getElementById('saveItemBtn');
+        save.disabled = true;
+        try {
+          const data = await compressImage(file);
+          if (token !== formImageToken) return;
+          formUpload = data;
+          formImage = '';
+          document.getElementById('fImageUrl').value = '';
+          document.getElementById('fImageRemove').classList.remove('hidden');
+          showFormPreview(data);
+        } catch (err) {
+          showToast('Could not read that image. Try a JPG or PNG.');
+        }
+        if (token === formImageToken) save.disabled = false;
+      }
+
+      // On-the-spot camera
+      let cameraStream = null;
+      let cameraRequest = 0;
+
+      function closeCamera() {
+        cameraRequest++;
+        if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        document.getElementById('cameraVideo').srcObject = null;
+        document.getElementById('cameraModal').classList.add('hidden');
+      }
+
+      async function openCamera() {
+        // No live camera support (e.g. page not on https): use the phone's camera app
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById('fCameraFile').click();
+          return;
+        }
+        const request = ++cameraRequest;
+        const video = document.getElementById('cameraVideo');
+        const shot = document.getElementById('cameraShotBtn');
+        const fallback = document.getElementById('cameraDeviceBtn');
+        const message = document.getElementById('cameraMessage');
+        shot.disabled = true;
+        fallback.classList.add('hidden');
+        message.textContent = 'Starting camera…';
+        document.getElementById('cameraModal').classList.remove('hidden');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+          // Cancelled while waiting for permission
+          if (request !== cameraRequest) { stream.getTracks().forEach(track => track.stop()); return; }
+          cameraStream = stream;
+          video.srcObject = stream;
+          await video.play();
+          shot.disabled = false;
+          message.textContent = '';
+        } catch (err) {
+          if (request !== cameraRequest) return;
+          message.textContent = 'Could not open the camera. Allow camera access, or use your device camera.';
+          fallback.classList.remove('hidden');
+        }
+      }
+
+      function capturePhoto() {
+        const video = document.getElementById('cameraVideo');
+        if (!video.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const request = cameraRequest;
+        canvas.toBlob(blob => {
+          if (request !== cameraRequest) return;
+          closeCamera();
+          if (blob) useImageFile(blob);
+          else showToast('Could not take the photo. Try again.');
+        }, 'image/jpeg', 0.92);
+      }
+
       function bindImageInputs() {
-        document.getElementById('fImageFile').addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const token = ++formImageToken;
-          const save = document.getElementById('saveItemBtn');
-          save.disabled = true;
-          try {
-            const data = await compressImage(file);
-            if (token !== formImageToken) return;
-            formUpload = data;
-            formImage = '';
-            document.getElementById('fImageUrl').value = '';
-            document.getElementById('fImageRemove').classList.remove('hidden');
-            showFormPreview(data);
-          } catch (err) {
-            showToast('Could not read that image. Try a JPG or PNG.');
-          }
-          if (token === formImageToken) save.disabled = false;
-          e.target.value = '';
+        ['fImageFile', 'fCameraFile'].forEach(id => {
+          document.getElementById(id).addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            await useImageFile(file);
+            e.target.value = '';
+          });
         });
+        document.getElementById('fCameraBtn').addEventListener('click', openCamera);
+        document.getElementById('cameraShotBtn').addEventListener('click', capturePhoto);
+        document.getElementById('cameraCancelBtn').addEventListener('click', closeCamera);
+        document.getElementById('cameraDeviceBtn').addEventListener('click', () => {
+          closeCamera();
+          document.getElementById('fCameraFile').click();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCamera(); });
         document.getElementById('fImageUrl').addEventListener('input', (e) => {
           ++formImageToken;
           formImage = e.target.value.trim();

@@ -4869,7 +4869,7 @@
 
         <div class="space-y-2">
           <span class="block text-xs font-bold cozy-text-muted">Product Image</span>
-          <div class="rounded-2xl cozy-muted border cozy-border flex items-center justify-center overflow-hidden" style="height:6rem">
+          <div class="rounded-2xl cozy-muted border cozy-border flex items-center justify-center overflow-hidden" style="aspect-ratio:4/3;max-width:16rem;margin-inline:auto">
             <img id="fImagePreview" class="hidden w-full h-full object-contain bg-white" alt="Selected product image preview" referrerpolicy="no-referrer">
             <span id="fImageEmpty" class="text-xs cozy-text-muted p-3 text-center">No image selected</span>
           </div>
@@ -4880,6 +4880,7 @@
             </label>
             <button type="button" id="fCameraBtn" class="px-4 py-2 rounded-full cozy-muted border text-xs font-bold">Take Photo</button>
             <input id="fCameraFile" type="file" accept="image/*" capture="environment" class="hidden">
+            <button type="button" id="fImageEdit" class="hidden px-4 py-2 rounded-full cozy-muted border text-xs font-bold">Edit Photo</button>
             <button type="button" id="fImageRemove" class="hidden px-4 py-2 rounded-full badge-out text-xs font-bold">Remove Image</button>
           </div>
           <label for="fImageUrl" class="block text-xs font-bold cozy-text-muted">Paste Image URL</label>
@@ -4951,6 +4952,185 @@
     </div>
   </div>
 
+  <!-- ===================== PHOTO EDITOR ===================== -->
+  <div id="photoEditor" class="hidden fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-label="Edit product photo">
+    <div class="cozy-card rounded-3xl border w-full max-w-xl p-4 space-y-3 max-h-[95vh] overflow-y-auto">
+      <canvas id="peCanvas" width="960" height="720" class="w-full rounded-2xl bg-white" style="aspect-ratio:4/3;touch-action:none;cursor:grab"></canvas>
+      <p id="peHint" class="text-xs cozy-text-muted text-center"></p>
+      <label class="flex items-center gap-2 text-xs font-bold">Zoom <input id="peZoom" type="range" min="0.3" max="4" step="0.01" class="flex-1"></label>
+      <label class="flex items-center gap-2 text-xs font-bold">Straighten <input id="peAngle" type="range" min="-30" max="30" step="0.5" class="flex-1"></label>
+      <label id="peBrushRow" class="hidden flex items-center gap-2 text-xs font-bold">Brush size <input id="peBrush" type="range" min="10" max="80" value="30" class="flex-1"></label>
+      <div class="flex flex-wrap gap-2 justify-center text-xs font-bold">
+        <button type="button" id="peAuto" class="px-4 py-2 rounded-full cozy-muted border">Auto crop</button>
+        <button type="button" id="peRotate" class="px-4 py-2 rounded-full cozy-muted border">Rotate 90°</button>
+        <button type="button" id="peErase" class="px-4 py-2 rounded-full cozy-muted border" aria-pressed="false">Erase object</button>
+        <button type="button" id="peUndo" class="px-4 py-2 rounded-full cozy-muted border">Undo erase</button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="peCancel" class="px-5 py-2.5 rounded-full cozy-muted border text-sm font-semibold">Cancel</button>
+        <button type="button" id="peApply" class="px-6 py-2.5 rounded-full cozy-accent-btn text-sm font-bold">Use photo</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    let src, view, bg, erasing = false, stroke = null, last = null, history = [], done = null;
+    const W = 960, H = 720;
+
+    function background() {
+      const { width: w, height: h } = src;
+      const d = src.getContext('2d').getImageData(0, 0, w, h).data;
+      const edge = [[], [], []];
+      const add = (x, y) => { const i = (y * w + x) * 4; for (let c = 0; c < 3; c++) edge[c].push(d[i + c]); };
+      for (let x = 0; x < w; x += 4) { add(x, 0); add(x, h - 1); }
+      for (let y = 0; y < h; y += 4) { add(0, y); add(w - 1, y); }
+      return edge.map(a => a.sort((p, q) => p - q)[a.length >> 1]);
+    }
+
+    // Find the product (pixels that differ from the edge colour), then centre and fill the frame
+    function autoCrop() {
+      const { width: w, height: h } = src;
+      const d = src.getContext('2d').getImageData(0, 0, w, h).data;
+      bg = background();
+      const rad = view.angle * Math.PI / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, hits = 0;
+      for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) {
+        const i = (y * w + x) * 4;
+        if (Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) < 70) continue;
+        const dx = x - w / 2, dy = y - h / 2, rx = dx * cos - dy * sin, ry = dx * sin + dy * cos;
+        x0 = Math.min(x0, rx); x1 = Math.max(x1, rx); y0 = Math.min(y0, ry); y1 = Math.max(y1, ry); hits++;
+      }
+      if (hits < 20) { x0 = -w / 2; x1 = w / 2; y0 = -h / 2; y1 = h / 2; }
+      view.zoom = 1;
+      view.base = Math.min(W * 0.92 / Math.max(1, x1 - x0), H * 0.92 / Math.max(1, y1 - y0));
+      view.x = -(x0 + x1) / 2 * view.base;
+      view.y = -(y0 + y1) / 2 * view.base;
+      $('peZoom').value = 1;
+      draw();
+    }
+
+    function draw(showStroke = true) {
+      const ctx = $('peCanvas').getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = `rgb(${bg.join(',')})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.translate(W / 2 + view.x, H / 2 + view.y);
+      ctx.scale(view.base * view.zoom, view.base * view.zoom);
+      ctx.rotate(view.angle * Math.PI / 180);
+      ctx.drawImage(src, -src.width / 2, -src.height / 2);
+      if (showStroke && stroke) {
+        ctx.fillStyle = 'rgba(244,63,94,.5)';
+        for (const p of stroke) { ctx.beginPath(); ctx.arc(p.x - src.width / 2, p.y - src.height / 2, p.r, 0, 7); ctx.fill(); }
+      }
+    }
+
+    // Fill the painted area inwards from the surrounding colours
+    function inpaint(points) {
+      const { width: w, height: h } = src, ctx = src.getContext('2d');
+      const img = ctx.getImageData(0, 0, w, h), d = img.data, mask = new Uint8Array(w * h);
+      const todo = [];
+      for (const p of points) {
+        for (let y = Math.max(0, Math.floor(p.y - p.r)); y <= Math.min(h - 1, p.y + p.r); y++)
+          for (let x = Math.max(0, Math.floor(p.x - p.r)); x <= Math.min(w - 1, p.x + p.r); x++) {
+            const k = y * w + x;
+            if (!mask[k] && (x - p.x) ** 2 + (y - p.y) ** 2 <= p.r * p.r) { mask[k] = 1; todo.push(k); }
+          }
+      }
+      if (!todo.length) return;
+      history.push(ctx.getImageData(0, 0, w, h));
+      if (history.length > 5) history.shift();
+      const near = k => [k % w ? k - 1 : -1, k % w < w - 1 ? k + 1 : -1, k - w, k + w].filter(n => n >= 0 && n < w * h);
+      const average = (k, list) => { for (let c = 0; c < 3; c++) d[k * 4 + c] = list.reduce((s, n) => s + d[n * 4 + c], 0) / list.length; };
+      let pending = todo;
+      while (pending.length) {
+        const ready = [], wait = [];
+        for (const k of pending) { const known = near(k).filter(n => !mask[n]); known.length ? ready.push([k, known]) : wait.push(k); }
+        if (!ready.length) break;
+        for (const [k, known] of ready) average(k, known);
+        for (const [k] of ready) mask[k] = 0;
+        pending = wait;
+      }
+      for (let pass = 0; pass < 30; pass++) for (const k of todo) average(k, near(k));
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function canvasPoint(e) {
+      const r = $('peCanvas').getBoundingClientRect();
+      return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+    }
+    function sourcePoint(p) {
+      const s = view.base * view.zoom, a = -view.angle * Math.PI / 180;
+      const x = (p.x - W / 2 - view.x) / s, y = (p.y - H / 2 - view.y) / s;
+      return { x: x * Math.cos(a) - y * Math.sin(a) + src.width / 2, y: x * Math.sin(a) + y * Math.cos(a) + src.height / 2, r: Number($('peBrush').value) / s };
+    }
+
+    function setErase(on) {
+      erasing = on; stroke = null;
+      $('peErase').setAttribute('aria-pressed', on);
+      $('peErase').textContent = on ? 'Done erasing' : 'Erase object';
+      $('peBrushRow').classList.toggle('hidden', !on);
+      $('peCanvas').style.cursor = on ? 'crosshair' : 'grab';
+      $('peHint').textContent = on ? 'Paint over the thing in the way, then lift your finger.' : 'Drag the photo to move it.';
+    }
+
+    function close(result) {
+      $('photoEditor').classList.add('hidden');
+      history = []; src = null;
+      const finish = done; done = null;
+      if (finish) finish(result);
+    }
+
+    window.openPhotoEditor = dataUrl => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        src = document.createElement('canvas');
+        src.width = image.width; src.height = image.height;
+        src.getContext('2d').drawImage(image, 0, 0);
+        view = { base: 1, zoom: 1, angle: 0, x: 0, y: 0 };
+        history = []; done = resolve;
+        $('peAngle').value = 0;
+        setErase(false);
+        $('photoEditor').classList.remove('hidden');
+        autoCrop();
+      };
+      image.onerror = reject;
+      image.src = dataUrl;
+    });
+
+    const canvas = $('peCanvas');
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      last = canvasPoint(e);
+      if (erasing) { stroke = [sourcePoint(last)]; draw(); }
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!last) return;
+      const p = canvasPoint(e);
+      if (erasing) {
+        const steps = Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 8) || 1;
+        for (let i = 1; i <= steps; i++) stroke.push(sourcePoint({ x: last.x + (p.x - last.x) * i / steps, y: last.y + (p.y - last.y) * i / steps }));
+      } else { view.x += p.x - last.x; view.y += p.y - last.y; }
+      last = p; draw();
+    });
+    const release = () => {
+      if (!last) return;
+      last = null;
+      if (erasing && stroke) { inpaint(stroke); stroke = null; draw(); }
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+    $('peZoom').addEventListener('input', e => { view.zoom = Number(e.target.value); draw(); });
+    $('peAngle').addEventListener('input', e => { view.angle = Math.floor(view.angle / 90 + 0.5) * 90 + Number(e.target.value); draw(); });
+    $('peRotate').addEventListener('click', () => { view.angle = (view.angle + 90) % 360; autoCrop(); });
+    $('peAuto').addEventListener('click', autoCrop);
+    $('peErase').addEventListener('click', () => { setErase(!erasing); draw(); });
+    $('peUndo').addEventListener('click', () => { const prev = history.pop(); if (prev) { src.getContext('2d').putImageData(prev, 0, 0); draw(); } });
+    $('peCancel').addEventListener('click', () => close(null));
+    $('peApply').addEventListener('click', () => { draw(false); close($('peCanvas').toDataURL('image/jpeg', 0.82)); });
+  })();
+  </script>
+
   <!-- ===================== SAMPLES MODAL ===================== -->
   <!-- ===================== PRODUCT IMAGE PREVIEW ===================== -->
   <div id="productImageModal" class="hidden fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="productImageTitle">
@@ -4960,7 +5140,7 @@
         <button id="closeProductImageBtn" type="button" class="p-2 rounded-full cozy-muted" aria-label="Close product image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
       <div class="rounded-2xl cozy-muted border cozy-border min-h-56 flex items-center justify-center overflow-hidden">
-        <img id="productImageResult" class="hidden max-h-[55vh] w-full object-contain bg-white" alt="Product image" referrerpolicy="no-referrer">
+        <img id="productImageResult" class="hidden max-h-[55vh] w-full aspect-[4/3] object-contain bg-white" alt="Product image" referrerpolicy="no-referrer">
         <div id="productImagePlaceholder" class="p-8 text-center text-sm cozy-text-muted">
           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto .75rem"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
           <p id="productImageMessage" aria-live="polite">No image saved</p>
@@ -5762,7 +5942,7 @@
           const source = new Image();
           source.onload = () => {
             URL.revokeObjectURL(url);
-            const scale = Math.min(1, 900 / Math.max(source.width, source.height));
+            const scale = Math.min(1, 1200 / Math.max(source.width, source.height));
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(source.width * scale));
             canvas.height = Math.max(1, Math.round(source.height * scale));
@@ -5803,9 +5983,14 @@
         document.getElementById('fImageFile').value = '';
         document.getElementById('fImageUrl').value = formImage.startsWith('idb:') ? '' : formImage;
         document.getElementById('fImageRemove').classList.toggle('hidden', !formImage);
+        document.getElementById('fImageEdit').classList.add('hidden');
         showFormPreview('', formImage ? 'Loading image…' : '');
         const src = await resolveImage(formImage);
-        if (token === formImageToken && formImage) showFormPreview(src, src ? '' : 'Saved photo is not available on this device yet');
+        if (token === formImageToken && formImage) {
+          showFormPreview(src, src ? '' : 'Saved photo is not available on this device yet');
+          // Web links can't be edited by the browser; uploaded photos can
+          document.getElementById('fImageEdit').classList.toggle('hidden', !src.startsWith('data:image/'));
+        }
       }
 
       async function useImageFile(file) {
@@ -5813,8 +5998,13 @@
         const save = document.getElementById('saveItemBtn');
         save.disabled = true;
         try {
-          const data = await compressImage(file);
+          const raw = await compressImage(file);
           if (token !== formImageToken) return;
+          const data = await window.openPhotoEditor(raw);
+          if (token !== formImageToken) return;
+          document.getElementById('fImageFile').value = '';
+          if (!data) { save.disabled = false; return; }
+          document.getElementById('fImageEdit').classList.remove('hidden');
           formUpload = data;
           formImage = '';
           document.getElementById('fImageUrl').value = '';
@@ -5903,6 +6093,7 @@
         });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCamera(); });
         document.getElementById('fImageUrl').addEventListener('input', (e) => {
+          document.getElementById('fImageEdit').classList.add('hidden');
           ++formImageToken;
           formImage = e.target.value.trim();
           formUpload = '';
@@ -5911,6 +6102,16 @@
           showFormPreview(formImage);
         });
         document.getElementById('fImageRemove').addEventListener('click', () => setFormImage(''));
+        document.getElementById('fImageEdit').addEventListener('click', async () => {
+          const token = formImageToken;
+          const current = formUpload || await resolveImage(formImage);
+          if (!current) return;
+          const data = await window.openPhotoEditor(current);
+          if (!data || token !== formImageToken) return;
+          formUpload = data;
+          formImage = '';
+          showFormPreview(data);
+        });
       }
 
       let productImageRequestId = 0;
@@ -7077,6 +7278,3 @@
 
 
   </body></html>
-
-
-  

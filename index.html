@@ -531,19 +531,11 @@
       overflow: visible;
       pointer-events: none;
       user-select: none;
-      filter: drop-shadow(0 2px 5px rgba(0,0,0,.28));
     }
     .christmas-header-trim svg { width: 100%; height: 100%; overflow: visible; }
     .christmas-header-trim .fairy-bulb {
       transform-box: fill-box;
       transform-origin: center;
-      animation: christmasBulbGlow 2.8s ease-in-out infinite alternate;
-    }
-    .christmas-header-trim .fairy-bulb:nth-of-type(2n) { animation-delay: .8s; }
-    .christmas-header-trim .fairy-bulb:nth-of-type(3n) { animation-delay: 1.5s; }
-    @keyframes christmasBulbGlow {
-      from { opacity: .72; filter: drop-shadow(0 0 2px currentColor); }
-      to { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
     }
     @media (max-width: 600px) {
       .christmas-header-trim { height: 32px; bottom: -7px; }
@@ -552,51 +544,9 @@
       .christmas-header-trim .fairy-bulb { animation: none !important; }
     }
 
-    /* Subtle Christmas snowfall — decorative only; does not intercept clicks. */
-    #christmasSnowfall {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      overflow: hidden;
-      pointer-events: none;
-      user-select: none;
-      contain: strict;
-    }
-    #christmasSnowfall .christmas-flake {
-      position: absolute;
-      top: -12px;
-      left: var(--snow-left);
-      display: block;
-      width: var(--snow-size);
-      height: var(--snow-size);
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 5px rgba(255,255,255,.22);
-      opacity: 0;
-      animation: electrostockSnowfall var(--snow-duration) linear var(--snow-delay) infinite;
-      will-change: transform, opacity;
-    }
-    #christmasSnowfall .christmas-flake.crystal {
-      width: auto;
-      height: auto;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      color: #fff;
-      font-size: var(--snow-size);
-      line-height: 1;
-      text-shadow: 0 0 5px rgba(255,255,255,.3);
-    }
-    @keyframes electrostockSnowfall {
-      0% { transform: translate3d(0, -7vh, 0) rotate(0deg); opacity: 0; }
-      12% { opacity: var(--snow-opacity); }
-      82% { opacity: var(--snow-opacity); }
-      100% { transform: translate3d(var(--snow-drift), 112vh, 0) rotate(300deg); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #christmasSnowfall { display: none !important; }
-    }
-
+    /* Skip drawing product cards that are off screen */
+    #mobileCards > [data-product-image] { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+    *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   </style>
 <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.bottom-20{bottom:5rem}.left-3\.5{left:0.875rem}.left-4{left:1rem}.right-3{right:0.75rem}.right-5{right:1.25rem}.top-0{top:0px}.top-1{top:0.25rem}.top-1\/2{top:50%}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-1{margin-left:0.25rem}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-8{height:2rem}.max-h-60{max-height:15rem}.max-h-\[300px\]{max-height:300px}.max-h-\[420px\]{max-height:420px}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-44{width:11rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.w-8{width:2rem}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-amber-300\/40{border-color:rgb(252 211 77 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-transparent{border-color:transparent}.bg-black\/45{background-color:rgb(0 0 0 / 0.45)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pl-10{padding-left:2.5rem}.pl-11{padding-left:2.75rem}.pr-1{padding-right:0.25rem}.pr-10{padding-right:2.5rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[var\(--accent\)\]{accent-color:var(--accent)}.shadow-\[0_0_8px_rgba\(16\2c 185\2c 129\2c 0\.85\)\]{--tw-shadow:0 0 8px rgba(16,185,129,0.85);--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_rgba\(56\2c 189\2c 248\2c 0\.85\)\]{--tw-shadow:0 0 8px rgba(56,189,248,0.85);--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:opacity-75:hover{opacity:0.75}.hover\:opacity-80:hover{opacity:0.8}.hover\:opacity-85:hover{opacity:0.85}.hover\:opacity-90:hover{opacity:0.9}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:h-16{height:4rem}.sm\:w-40{width:10rem}.sm\:w-auto{width:auto}.sm\:shrink-0{flex-shrink:0}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:items-center{align-items:center}.sm\:justify-end{justify-content:flex-end}.sm\:gap-2{gap:0.5rem}.sm\:gap-4{gap:1rem}.sm\:p-5{padding:1.25rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-0{padding-top:0px;padding-bottom:0px}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:bottom-5{bottom:1.25rem}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-5{grid-column:span 5 / span 5}.md\:block{display:block}.md\:inline{display:inline}.md\:hidden{display:none}.md\:w-48{width:12rem}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:inline{display:inline}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}@media (prefers-color-scheme: dark){.dark\:text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}}</style>
   <style id="mobile-navigation-and-system-bar-fix">
@@ -4905,7 +4855,7 @@
   <!-- Mobile bottom navigation removed by request. -->
 
   <!-- ===================== ADD / EDIT ITEM MODAL ===================== -->
-  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 no-print">
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print">
     <div class="cozy-card rounded-3xl border max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="modalTitle" class="text-xl font-bold">Add Inventory Item</h2>
@@ -5003,7 +4953,7 @@
 
   <!-- ===================== SAMPLES MODAL ===================== -->
   <!-- ===================== PRODUCT IMAGE PREVIEW ===================== -->
-  <div id="productImageModal" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="productImageTitle">
+  <div id="productImageModal" class="hidden fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="productImageTitle">
     <div class="cozy-card rounded-3xl border max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div><p class="text-[10px] uppercase tracking-widest cozy-text-muted font-bold">Product details</p><h2 id="productImageTitle" class="text-lg sm:text-xl font-bold mt-1">Product image</h2><p id="productImageSubtitle" class="text-xs cozy-text-muted mt-1"></p></div>
@@ -5019,7 +4969,7 @@
     </div>
   </div>
 
-  <div id="samplesModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 no-print">
+  <div id="samplesModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print">
     <div class="cozy-card rounded-3xl border max-w-xl w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -5077,7 +5027,7 @@
   </div>
 
   <!-- ===================== BACKUP & SNAPSHOTS MODAL ===================== -->
-  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 no-print">
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print">
     <div class="cozy-card rounded-3xl border max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -5113,7 +5063,7 @@
   </div>
 
   <!-- ===================== LIVE SYNC MODAL ===================== -->
-  <div id="liveSyncModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 no-print">
+  <div id="liveSyncModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print">
     <div class="cozy-card rounded-3xl border max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -5147,7 +5097,7 @@
   </div>
 
   <!-- ===================== ACTIVITY & UNDO MODAL ===================== -->
-  <div id="activityModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 no-print">
+  <div id="activityModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print">
     <div class="cozy-card rounded-3xl border max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <div>
@@ -6558,12 +6508,14 @@
           });
         });
 
+        let searchTimer;
         const searchInput = document.getElementById('searchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         searchInput.addEventListener('input', () => {
           state.search = searchInput.value;
           clearSearchBtn.classList.toggle('hidden', !state.search);
-          renderInventory();
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(renderInventory, 180);
         });
         clearSearchBtn.addEventListener('click', () => {
           searchInput.value = '';
@@ -7124,39 +7076,7 @@
 
 
 
-  <script>
-    // Lightweight Christmas snow layer. It is purely decorative and never blocks taps.
-    (() => {
-      const addSnowfall = () => {
-        if (document.getElementById('christmasSnowfall')) return;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const layer = document.createElement('div');
-        layer.id = 'christmasSnowfall';
-        layer.setAttribute('aria-hidden', 'true');
-        const count = window.innerWidth < 600 ? 22 : 40;
-        const fragment = document.createDocumentFragment();
-        for (let i = 0; i < count; i++) {
-          const flake = document.createElement('span');
-          const crystal = i % 8 === 0;
-          flake.className = crystal ? 'christmas-flake crystal' : 'christmas-flake';
-          if (crystal) flake.textContent = '❄';
-          flake.style.setProperty('--snow-left', `${Math.random() * 100}%`);
-          flake.style.setProperty('--snow-size', crystal ? `${7 + Math.random() * 5}px` : `${2 + Math.random() * 3}px`);
-          flake.style.setProperty('--snow-duration', `${11 + Math.random() * 12}s`);
-          flake.style.setProperty('--snow-delay', `${-Math.random() * 22}s`);
-          flake.style.setProperty('--snow-drift', `${Math.round(Math.random() * 90 - 45)}px`);
-          flake.style.setProperty('--snow-opacity', `${(0.35 + Math.random() * 0.4).toFixed(2)}`);
-          fragment.appendChild(flake);
-        }
-        layer.appendChild(fragment);
-        document.body.appendChild(layer);
-      };
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', addSnowfall, { once: true });
-      } else {
-        addSnowfall();
-      }
-    })();
-  </script>
+  </body></html>
 
-<div id="christmasSnowfall" aria-hidden="true"><span class="christmas-flake crystal" style="--snow-left: 47.12262598934228%; --snow-size: 10.17760549763651px; --snow-duration: 17.45342181325585s; --snow-delay: -11.5402670623833s; --snow-drift: -29px; --snow-opacity: 0.65;">❄</span><span class="christmas-flake" style="--snow-left: 82.9022804674996%; --snow-size: 4.9066769528755785px; --snow-duration: 21.43742371084424s; --snow-delay: -1.3074848717454368s; --snow-drift: -28px; --snow-opacity: 0.62;"></span><span class="christmas-flake" style="--snow-left: 81.12604935613112%; --snow-size: 4.887089316899034px; --snow-duration: 22.414001836616563s; --snow-delay: -6.046097587812236s; --snow-drift: 21px; --snow-opacity: 0.48;"></span><span class="christmas-flake" style="--snow-left: 35.98296630118812%; --snow-size: 4.393286967620949px; --snow-duration: 11.527017379165162s; --snow-delay: -19.368008240837074s; --snow-drift: -23px; --snow-opacity: 0.66;"></span><span class="christmas-flake" style="--snow-left: 21.698328409105727%; --snow-size: 3.8965653948399px; --snow-duration: 13.262284985360086s; --snow-delay: -18.485009382064366s; --snow-drift: 1px; --snow-opacity: 0.68;"></span><span class="christmas-flake" style="--snow-left: 14.117739792180084%; --snow-size: 4.5377408445664935px; --snow-duration: 17.456351623274063s; --snow-delay: -20.122730824216127s; --snow-drift: 25px; --snow-opacity: 0.44;"></span><span class="christmas-flake" style="--snow-left: 0.46747457504044965%; --snow-size: 4.4466024931072425px; --snow-duration: 13.438583264455877s; --snow-delay: -17.94925894429645s; --snow-drift: 31px; --snow-opacity: 0.40;"></span><span class="christmas-flake" style="--snow-left: 15.819002134056548%; --snow-size: 2.234544685246856px; --snow-duration: 11.71953612190352s; --snow-delay: -11.162445500152698s; --snow-drift: -26px; --snow-opacity: 0.44;"></span><span class="christmas-flake crystal" style="--snow-left: 10.024866543042199%; --snow-size: 7.462729811134284px; --snow-duration: 13.801925317292488s; --snow-delay: -8.119219185408495s; --snow-drift: 33px; --snow-opacity: 0.55;">❄</span><span class="christmas-flake" style="--snow-left: 44.94201248055404%; --snow-size: 4.702974598963922px; --snow-duration: 13.293976650582934s; --snow-delay: -0.1788636296228836s; --snow-drift: 37px; --snow-opacity: 0.43;"></span><span class="christmas-flake" style="--snow-left: 38.92126822325416%; --snow-size: 4.6607129908398015px; --snow-duration: 12.551349291237036s; --snow-delay: -10.268954870250663s; --snow-drift: 8px; --snow-opacity: 0.48;"></span><span class="christmas-flake" style="--snow-left: 93.30189329526422%; --snow-size: 3.152165456986024px; --snow-duration: 15.181289786412563s; --snow-delay: -1.9290639108598375s; --snow-drift: -20px; --snow-opacity: 0.72;"></span><span class="christmas-flake" style="--snow-left: 46.04308374942856%; --snow-size: 4.078696702935371px; --snow-duration: 11.478535552421581s; --snow-delay: -2.525132732276556s; --snow-drift: -31px; --snow-opacity: 0.38;"></span><span class="christmas-flake" style="--snow-left: 91.2478531085916%; --snow-size: 3.4612746356604354px; --snow-duration: 20.30209316990043s; --snow-delay: -7.0629871742549675s; --snow-drift: 31px; --snow-opacity: 0.73;"></span><span class="christmas-flake" style="--snow-left: 18.582042439942782%; --snow-size: 2.4021461810431624px; --snow-duration: 22.97874646365171s; --snow-delay: -14.181885774430201s; --snow-drift: 8px; --snow-opacity: 0.55;"></span><span class="christmas-flake" style="--snow-left: 38.90427852463327%; --snow-size: 2.2580782425726817px; --snow-duration: 15.065860341315105s; --snow-delay: -6.470785018502518s; --snow-drift: 8px; --snow-opacity: 0.59;"></span><span class="christmas-flake crystal" style="--snow-left: 84.37984605903894%; --snow-size: 9.480839326605494px; --snow-duration: 13.001880383196415s; --snow-delay: -8.69073326137083s; --snow-drift: -30px; --snow-opacity: 0.56;">❄</span><span class="christmas-flake" style="--snow-left: 8.992242482074019%; --snow-size: 4.271295086500176px; --snow-duration: 18.770962495795015s; --snow-delay: -4.020283814912006s; --snow-drift: -32px; --snow-opacity: 0.35;"></span><span class="christmas-flake" style="--snow-left: 64.57604691377654%; --snow-size: 2.6461867801179175px; --snow-duration: 18.585762455533008s; --snow-delay: -10.01759902739973s; --snow-drift: 12px; --snow-opacity: 0.66;"></span><span class="christmas-flake" style="--snow-left: 49.761525101711854%; --snow-size: 2.3693810240151367px; --snow-duration: 15.151984351772978s; --snow-delay: -9.785809486132749s; --snow-drift: 3px; --snow-opacity: 0.68;"></span><span class="christmas-flake" style="--snow-left: 66.52598044017346%; --snow-size: 3.162561935935351px; --snow-duration: 11.047994720074815s; --snow-delay: -18.467237945431613s; --snow-drift: 8px; --snow-opacity: 0.48;"></span><span class="christmas-flake" style="--snow-left: 75.21130147677988%; --snow-size: 3.06408255881474px; --snow-duration: 21.311594927570003s; --snow-delay: -21.666004196411468s; --snow-drift: 29px; --snow-opacity: 0.52;"></span><span class="christmas-flake" style="--snow-left: 20.850330937894192%; --snow-size: 3.925773529732983px; --snow-duration: 21.897440073488887s; --snow-delay: -19.308380454342384s; --snow-drift: -25px; --snow-opacity: 0.68;"></span><span class="christmas-flake" style="--snow-left: 3.819310896604222%; --snow-size: 2.8142345787179224px; --snow-duration: 13.656426339505765s; --snow-delay: -12.175738811953977s; --snow-drift: 43px; --snow-opacity: 0.68;"></span><span class="christmas-flake crystal" style="--snow-left: 17.205280222644436%; --snow-size: 8.464856970187263px; --snow-duration: 18.761455580752777s; --snow-delay: -3.490029867820994s; --snow-drift: 22px; --snow-opacity: 0.52;">❄</span><span class="christmas-flake" style="--snow-left: 91.44779992850388%; --snow-size: 3.9755010263000594px; --snow-duration: 18.11984574498035s; --snow-delay: -15.397298501295843s; --snow-drift: -39px; --snow-opacity: 0.70;"></span><span class="christmas-flake" style="--snow-left: 43.00137413438259%; --snow-size: 3.9527184821860373px; --snow-duration: 22.17304673311276s; --snow-delay: -14.45309076563414s; --snow-drift: 2px; --snow-opacity: 0.38;"></span><span class="christmas-flake" style="--snow-left: 37.12046606860021%; --snow-size: 4.519773976795193px; --snow-duration: 21.271583396909037s; --snow-delay: -4.404480780171024s; --snow-drift: 12px; --snow-opacity: 0.37;"></span><span class="christmas-flake" style="--snow-left: 41.69937783905075%; --snow-size: 2.820989308867302px; --snow-duration: 22.382847504864046s; --snow-delay: -4.253797371661441s; --snow-drift: 12px; --snow-opacity: 0.73;"></span><span class="christmas-flake" style="--snow-left: 71.01806065991583%; --snow-size: 3.241493093747561px; --snow-duration: 16.834246345055707s; --snow-delay: -16.382714300248118s; --snow-drift: -6px; --snow-opacity: 0.59;"></span><span class="christmas-flake" style="--snow-left: 37.91606402869547%; --snow-size: 2.56196987230413px; --snow-duration: 19.437638205860914s; --snow-delay: -18.926482482224543s; --snow-drift: 26px; --snow-opacity: 0.58;"></span><span class="christmas-flake" style="--snow-left: 4.865842508189678%; --snow-size: 4.194626405943637px; --snow-duration: 13.390278003159573s; --snow-delay: -17.55619526190522s; --snow-drift: -42px; --snow-opacity: 0.59;"></span><span class="christmas-flake crystal" style="--snow-left: 71.93325611905992%; --snow-size: 10.57846855948645px; --snow-duration: 15.500210360958116s; --snow-delay: -14.567435725980324s; --snow-drift: -14px; --snow-opacity: 0.41;">❄</span><span class="christmas-flake" style="--snow-left: 73.56795160414084%; --snow-size: 2.882051665980631px; --snow-duration: 17.283589665061754s; --snow-delay: -0.19786562864134294s; --snow-drift: 40px; --snow-opacity: 0.63;"></span><span class="christmas-flake" style="--snow-left: 4.319724757143451%; --snow-size: 4.196637188915726px; --snow-duration: 16.21329247064896s; --snow-delay: -21.332182376159444s; --snow-drift: 41px; --snow-opacity: 0.39;"></span><span class="christmas-flake" style="--snow-left: 56.07196991570022%; --snow-size: 2.0983487971102592px; --snow-duration: 19.617254064808094s; --snow-delay: -21.195208897228152s; --snow-drift: -39px; --snow-opacity: 0.45;"></span><span class="christmas-flake" style="--snow-left: 14.283749228262298%; --snow-size: 4.366976801524383px; --snow-duration: 21.612026252003666s; --snow-delay: -5.526978807542644s; --snow-drift: -14px; --snow-opacity: 0.40;"></span><span class="christmas-flake" style="--snow-left: 1.399062423262154%; --snow-size: 2.3443601995159096px; --snow-duration: 22.55647369364522s; --snow-delay: -19.39279149979611s; --snow-drift: 6px; --snow-opacity: 0.49;"></span><span class="christmas-flake" style="--snow-left: 6.854072325368399%; --snow-size: 3.2474562074869553px; --snow-duration: 12.467792739650895s; --snow-delay: -1.7746491024794704s; --snow-drift: -6px; --snow-opacity: 0.36;"></span><span class="christmas-flake" style="--snow-left: 56.38848639943647%; --snow-size: 2.1879048052745187px; --snow-duration: 16.002441208760533s; --snow-delay: -8.741386827541024s; --snow-drift: 32px; --snow-opacity: 0.55;"></span></div></body></html>
+
+  
